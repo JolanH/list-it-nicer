@@ -1,0 +1,20 @@
+# Optional emulator for visual review (CONSTRAINTS.md P3). Use ./dev.sh emulator.
+# Everything else runs through plain `docker run` in dev.sh; compose is only used here.
+services:
+  emulator:
+    profiles: ["emulator"]
+    image: list-it-nicer-emulator:latest
+    build:
+      context: docker/emulator
+      args:
+        BASE_IMAGE: list-it-nicer-dev:latest
+    devices:
+      - /dev/kvm:/dev/kvm
+    ports:
+      - "127.0.0.1:${LIST_IT_NICER_NOVNC_PORT:-6080}:6080"
+    volumes:
+      - .:/workspace:ro
+      - list-it-nicer-emulator-home:/home/emu
+
+volumes:
+  list-it-nicer-emulator-home:
