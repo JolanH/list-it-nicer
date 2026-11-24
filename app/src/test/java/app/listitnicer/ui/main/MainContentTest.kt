@@ -1,9 +1,11 @@
 package app.listitnicer.ui.main
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import app.listitnicer.domain.Item
 import app.listitnicer.ui.theme.ListItNicerTheme
@@ -39,6 +42,7 @@ class MainContentTest {
         onCheckAll: () -> Unit = {},
         onUncheckAll: () -> Unit = {},
         onCreateList: () -> Unit = {},
+        onMove: (Int, Int) -> Unit = { _, _ -> },
         onImport: () -> Unit = {},
     ) = composeRule.setContent {
         ListItNicerTheme {
@@ -51,6 +55,7 @@ class MainContentTest {
                 onCheckAll = onCheckAll,
                 onUncheckAll = onUncheckAll,
                 onCreateList = onCreateList,
+                onMoveUnchecked = onMove,
                 onImportFromClipboard = onImport,
             )
         }
@@ -196,4 +201,77 @@ class MainContentTest {
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertDoesNotExist() = assertDoesNotExist()
+
+    // --- drag to reorder (FR-12) ---
+
+    private val a = Item(1, "A", null, checked = false)
+    private val b = Item(2, "B", null, checked = false)
+    private val c = Item(3, "C", null, checked = false)
+    private val d = Item(4, "D", null, checked = true)
+
+    private fun rowHeight(id: Long) = composeRule.onNodeWithTag("item_$id").fetchSemanticsNode().size.height
+
+    private fun drag(
+        id: Long,
+        rows: Float,
+    ) {
+        val distance = rowHeight(id) * rows
+        composeRule.onNode(hasTestTag("drag_handle_$id"), useUnmergedTree = true).performTouchInput {
+            swipe(center, center + Offset(0f, distance), durationMillis = 600)
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun showList(
+        vararg items: Item,
+        onMove: (Int, Int) -> Unit,
+    ) = show(MainUiState(1, "L", items.toList()), onMove = onMove)
+
+    @Test
+    fun `only unchecked items have a drag handle`() {
+        showList(a, d, onMove = { _, _ -> })
+
+        composeRule.onNode(hasTestTag("drag_handle_1"), useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNode(hasTestTag("drag_handle_4"), useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `dragging an item down past two others moves it to the third position`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        showList(a, b, c, onMove = { from, to -> moves += from to to })
+
+        drag(id = 1, rows = 2.5f)
+
+        assertEquals(listOf(0 to 2), moves)
+    }
+
+    @Test
+    fun `dragging an item up past two others moves it to the first position`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        showList(a, b, c, onMove = { from, to -> moves += from to to })
+
+        drag(id = 3, rows = -2.5f)
+
+        assertEquals(listOf(2 to 0), moves)
+    }
+
+    @Test
+    fun `a drag shorter than half a row does not move anything`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        showList(a, b, c, onMove = { from, to -> moves += from to to })
+
+        drag(id = 2, rows = 0.3f)
+
+        assertEquals(emptyList<Pair<Int, Int>>(), moves)
+    }
+
+    @Test
+    fun `an item cannot be dragged into the checked items`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        showList(a, b, d, onMove = { from, to -> moves += from to to })
+
+        drag(id = 1, rows = 5f)
+
+        assertEquals(listOf(0 to 1), moves)
+    }
 }

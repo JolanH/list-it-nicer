@@ -41,7 +41,7 @@ class MainContentScreenshotTest {
 
     @Test
     fun mainItemsDark() {
-        composeRule.setContent { ListItNicerTheme { MainContent(state, {}, {}, {}, {}, {}, {}, {}, {}) } }
+        composeRule.setContent { ListItNicerTheme { MainContent(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}) } }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_items_dark.png")
     }
@@ -59,6 +59,7 @@ class MainContentScreenshotTest {
                     {},
                     {},
                     {},
+                    { _, _ -> },
                     {},
                 )
             }
@@ -72,7 +73,9 @@ class MainContentScreenshotTest {
         composeRule.setContent {
             val host = remember { SnackbarHostState() }
             LaunchedEffect(Unit) { host.showSnackbar("Item deleted", "Undo", duration = SnackbarDuration.Indefinite) }
-            ListItNicerTheme { MainContent(state, {}, {}, {}, {}, {}, {}, {}, {}, snackbarHostState = host) }
+            ListItNicerTheme {
+                MainContent(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, snackbarHostState = host)
+            }
         }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_undo_snackbar_dark.png")
@@ -80,7 +83,9 @@ class MainContentScreenshotTest {
 
     @Test
     fun mainNoListsDark() {
-        composeRule.setContent { ListItNicerTheme { MainContent(MainUiState.NoList, {}, {}, {}, {}, {}, {}, {}, {}) } }
+        composeRule.setContent {
+            ListItNicerTheme { MainContent(MainUiState.NoList, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}) }
+        }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_no_lists_dark.png")
     }

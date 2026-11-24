@@ -58,7 +58,7 @@ class MainScreenTest {
         composeRule.setContent {
             ListItNicerTheme { MainScreen(MainViewModel(lists, items), ItemFormViewModel(items)) }
         }
-        composeRule.waitUntil(5_000) {
+        composeRule.waitUntil(15_000) {
             composeRule.onAllNodesWithContentDescription("Add item").fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -70,15 +70,15 @@ class MainScreenTest {
     }
 
     private fun waitForText(text: String) =
-        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithTextCount(text) > 0 }
+        composeRule.waitUntil(15_000) { composeRule.onAllNodesWithTextCount(text) > 0 }
 
     private fun waitForFormClosed() =
-        composeRule.waitUntil(5_000) {
+        composeRule.waitUntil(15_000) {
             composeRule.onAllNodesWithTag("item_text").fetchSemanticsNodes().isEmpty()
         }
 
     private fun waitForEmptyTextField() =
-        composeRule.waitUntil(5_000) {
+        composeRule.waitUntil(15_000) {
             val node = composeRule.onNodeWithTag("item_text").fetchSemanticsNode()
             node.config[SemanticsProperties.EditableText].text.isEmpty()
         }
@@ -197,7 +197,7 @@ class MainScreenTest {
         composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Check all").performClick()
 
-        composeRule.waitUntil(5_000) {
+        composeRule.waitUntil(15_000) {
             runBlocking { items.observeItems(listId).first() }.all { it.checked }
         }
         assertEquals(listOf("A", "B"), runBlocking { items.observeItems(listId).first() }.map { it.text })

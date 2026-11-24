@@ -100,6 +100,7 @@ fun MainScreen(
             onUncheckAll = { viewModel.setAllChecked(false) },
             // Create list is wired to the create-list flow in T15.
             onCreateList = {},
+            onMoveUnchecked = viewModel::moveUnchecked,
             onImportFromClipboard = {},
             snackbarHostState = snackbar,
         )

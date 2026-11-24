@@ -58,6 +58,15 @@ class MainViewModel
             viewModelScope.launch { items.setAllChecked(listId, checked) }
         }
 
+        /** [from] and [to] are positions in the Unchecked sublist (FR-12). */
+        fun moveUnchecked(
+            from: Int,
+            to: Int,
+        ) {
+            val listId = uiState.value.listId ?: return
+            viewModelScope.launch { items.moveUnchecked(listId, from, to) }
+        }
+
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
         }

@@ -134,4 +134,17 @@ class MainViewModelTest {
         val unchecked = awaitState { s -> s.items.none { it.checked } }
         assertEquals(listOf("A", "B", "C"), unchecked.items.map { it.text })
     }
+
+    @Test
+    fun `moveUnchecked persists the new order`() {
+        seed("A", "B", "C")
+        awaitState { it.items.size == 3 }
+
+        viewModel.moveUnchecked(from = 0, to = 2)
+
+        assertEquals(
+            listOf("B", "C", "A"),
+            awaitState { s -> s.items.firstOrNull()?.text == "B" }.items.map { it.text },
+        )
+    }
 }

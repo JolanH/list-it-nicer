@@ -61,7 +61,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: with no Lists, an empty state invites creating the first List.
   - Verify: screenshot.
   - Files: `ui/main/*`
-- [ ] T14: Drag to reorder Unchecked Items (FR-12)
+- [x] T14: Drag to reorder Unchecked Items (FR-12)
   - Acceptance: drag changes Item Order via the domain mapping; Checked Items are not draggable. Decision on the library vs hand-rolled comes first (ask before adding a dependency).
   - Verify: Compose test.
   - Files: `ui/main/*`, maybe `gradle/libs.versions.toml`
