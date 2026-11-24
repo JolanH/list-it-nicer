@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import app.listitnicer.R
@@ -70,6 +73,7 @@ fun MainContent(
     onDelete: (Item) -> Unit,
     onCheckAll: () -> Unit,
     onUncheckAll: () -> Unit,
+    onCreateList: () -> Unit,
     onImportFromClipboard: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -105,8 +109,12 @@ fun MainContent(
             }
         },
     ) { padding ->
-        LazyColumn(contentPadding = padding) {
-            items(state.items, key = { it.id }) { item -> ItemRow(item, onToggle, onEdit, onDelete) }
+        if (state.listId == null) {
+            EmptyState(onCreateList, Modifier.padding(padding))
+        } else {
+            LazyColumn(contentPadding = padding) {
+                items(state.items, key = { it.id }) { item -> ItemRow(item, onToggle, onEdit, onDelete) }
+            }
         }
     }
 }
@@ -199,5 +207,26 @@ private fun OverflowMenu(
                 },
             )
         }
+    }
+}
+
+@Composable
+private fun EmptyState(
+    onCreateList: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(R.string.main_no_lists_title), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            stringResource(R.string.main_no_lists_hint),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Button(onClick = onCreateList) { Text(stringResource(R.string.main_create_list)) }
     }
 }

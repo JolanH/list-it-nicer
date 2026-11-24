@@ -57,7 +57,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: snackbar undo restores the Item at its position; the two bulk actions reachable from the main screen; Item Order unchanged.
   - Verify: Compose tests.
   - Files: `ui/main/*`, tests
-- [ ] T13: Empty state (FR-1)
+- [x] T13: Empty state (FR-1)
   - Acceptance: with no Lists, an empty state invites creating the first List.
   - Verify: screenshot.
   - Files: `ui/main/*`

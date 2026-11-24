@@ -38,6 +38,7 @@ class MainContentTest {
         onDelete: (Item) -> Unit = {},
         onCheckAll: () -> Unit = {},
         onUncheckAll: () -> Unit = {},
+        onCreateList: () -> Unit = {},
         onImport: () -> Unit = {},
     ) = composeRule.setContent {
         ListItNicerTheme {
@@ -49,6 +50,7 @@ class MainContentTest {
                 onDelete = onDelete,
                 onCheckAll = onCheckAll,
                 onUncheckAll = onUncheckAll,
+                onCreateList = onCreateList,
                 onImportFromClipboard = onImport,
             )
         }
@@ -140,6 +142,25 @@ class MainContentTest {
 
         assertEquals(1, checkAll)
         assertEquals(1, uncheckAll)
+    }
+
+    @Test
+    fun `with no lists an empty state invites creating the first list`() {
+        var created = 0
+        show(MainUiState.NoList, onCreateList = { created++ })
+
+        composeRule.onNodeWithText("No lists yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Create a list").assertIsDisplayed().performClick()
+
+        assertEquals(1, created)
+    }
+
+    @Test
+    fun `with an active list there is no empty state`() {
+        show()
+
+        composeRule.onNodeWithText("No lists yet").assertDoesNotExist()
+        composeRule.onNodeWithText("Create a list").assertDoesNotExist()
     }
 
     @Test

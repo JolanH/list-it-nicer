@@ -21,4 +21,7 @@
     <string name="main_more_options">Plus d\'options</string>
     <string name="main_check_all">Tout cocher</string>
     <string name="main_uncheck_all">Tout décocher</string>
+    <string name="main_no_lists_title">Aucune liste pour l\'instant</string>
+    <string name="main_no_lists_hint">Créez votre première liste pour ajouter des articles.</string>
+    <string name="main_create_list">Créer une liste</string>
 </resources>

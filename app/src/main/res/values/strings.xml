@@ -21,4 +21,7 @@
     <string name="main_more_options">More options</string>
     <string name="main_check_all">Check all</string>
     <string name="main_uncheck_all">Uncheck all</string>
+    <string name="main_no_lists_title">No lists yet</string>
+    <string name="main_no_lists_hint">Create your first list to start adding items.</string>
+    <string name="main_create_list">Create a list</string>
 </resources>

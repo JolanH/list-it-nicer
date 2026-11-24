@@ -98,6 +98,8 @@ fun MainScreen(
             },
             onCheckAll = { viewModel.setAllChecked(true) },
             onUncheckAll = { viewModel.setAllChecked(false) },
+            // Create list is wired to the create-list flow in T15.
+            onCreateList = {},
             onImportFromClipboard = {},
             snackbarHostState = snackbar,
         )
