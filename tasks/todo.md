@@ -25,7 +25,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: duplicate key folds into the existing Item (text, position, checked state kept); the Comment rule (one side, equal kept once, "existing / new"); returns a result saying whether it folded and whether the Item is Checked; blank text rejected; 100-Item cap; case/accent/spacing-only edit of own text is a plain edit; an edit colliding with another key folds into it and removes the edited Item.
   - Verify: unit tests.
   - Files: `domain/ItemFolding.kt`, tests
-- [ ] T6: Merge (FR-19, FR-20, FR-17 counts)
+- [x] T6: Merge (FR-19, FR-20, FR-17 counts)
   - Acceptance: adds absent keys unchecked in link order; existing Items untouched (Checked stays Checked); nothing removed; link-internal duplicates collapse to the first; idempotent; cap respected with a "won't fit" count; summary counts (new, already present, won't fit); undo diff removes exactly the added Items.
   - Verify: unit tests, including an idempotence and a property-style test.
   - Files: `domain/Merge.kt`, tests

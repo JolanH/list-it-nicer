@@ -59,7 +59,7 @@ object ItemFolding {
         return FoldOutcome.Saved(result, true, merged.checked)
     }
 
-    private fun cleanComment(comment: String?): String? = comment?.trim()?.takeIf { it.isNotEmpty() }
+    internal fun cleanComment(comment: String?): String? = comment?.trim()?.takeIf { it.isNotEmpty() }
 
     private fun mergeComments(
         existing: String?,
