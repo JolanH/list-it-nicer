@@ -17,7 +17,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: NFD, strip marks, lowercase (locale-independent), trim, collapse whitespace; "Crème  Fraîche " equals "creme fraiche"; tested under a Turkish default locale.
   - Verify: `./dev.sh testDebugUnitTest --tests '*ItemKeyTest'`
   - Files: `domain/ItemKey.kt`, its test
-- [ ] T4: Display order and bulk actions (FR-8, FR-13)
+- [x] T4: Display order and bulk actions (FR-8, FR-13)
   - Acceptance: Unchecked by Item Order then Checked by Item Order; check, uncheck, check all and uncheck all never change Item Order; moving within the Unchecked sublist maps back to Item Order indices (FR-12), and Checked Items cannot be moved.
   - Verify: unit tests.
   - Files: `domain/Item.kt`, `domain/ItemOrdering.kt`, tests
