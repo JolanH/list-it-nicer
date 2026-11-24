@@ -39,7 +39,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: lists and items persist (Item Order, checked, Comment); the Active List pointer persists; Panel Order is newest-first until the first manual reorder; the active list is excluded from Panel Order; a List leaving active goes first; clone (FR-5); delete with fallback to the first Panel Order List, and undo restore (FR-6); rename; empty name rejected.
   - Verify: Robolectric tests, including reopening the database.
   - Files: `data/*`, tests
-- [ ] T9: Repository operations for Items and Merge
+- [x] T9: Repository operations for Items and Merge
   - Acceptance: add, edit, delete, undo-delete, check and uncheck, reorder, bulk actions and applying a Merge (with undo) go through the domain functions inside one transaction.
   - Verify: Robolectric tests.
   - Files: `data/*`, tests
