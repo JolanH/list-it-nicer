@@ -44,7 +44,7 @@ Format:            ./dev.sh ktlintFormat
 Lint:              ./dev.sh lintDebug
 Screenshots:       ./dev.sh recordRoborazziDebug   |   ./dev.sh verifyRoborazziDebug
 Quality gate:      ./scripts/check.sh fast | task | full
-Emulator (noVNC):  ./dev.sh emulator
+Emulator (human review only, not in the quality gate): ./scripts/review-emulator.sh
 ```
 
 ## Project Structure
@@ -134,7 +134,7 @@ Test-first for every behaviour change: failing test, see it fail, implement, gre
 | UI | Check/uncheck, reorder, Lists Panel, Import Screen states, empty state | Compose tests + Roborazzi, dark theme, EN and FR where text changes |
 | Manual | Link clickability in Telegram, Google Messages and WhatsApp (PRD open question), and one-handed feel | Emulator (`./dev.sh emulator`) and a real phone |
 
-Coverage (from the skeleton's `CONSTRAINTS.md`): at least 90% on `domain/`, and at least 80% on changed lines. Every UI task is launched in the emulator before being called done.
+Coverage (from the skeleton's `CONSTRAINTS.md`): at least 90% on `domain/`, and at least 80% on changed lines. Every UI task has Roborazzi screenshots; the supervisor reviews in the emulator (`./scripts/review-emulator.sh`) at their own pace.
 
 ## Boundaries
 

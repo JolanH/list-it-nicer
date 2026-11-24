@@ -5,7 +5,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
 ## 1. Foundation
 - [x] T1: Baseline and manifest
   - Acceptance: skeleton renamed and building; minSdk decided and set (SPEC says 26, skeleton says 34); the merged manifest has no `INTERNET` permission; the `Greeter` example and `main_*` screenshots are replaced by placeholders for the real app (app name "List It Nicer"); dark-only purple theme in place; `tasks/handoff.md` filled in.
-  - Verify: `./dev.sh recordRoborazziDebug` then `./scripts/check.sh full` green; `./dev.sh emulator` starts.
+  - Verify: `./dev.sh recordRoborazziDebug` then `./scripts/check.sh full` green.
   - Files: `app/build.gradle.kts`, `AndroidManifest.xml`, `ui/theme/Theme.kt`, `res/values/*`, `tasks/handoff.md`, `CONSTRAINTS.md` (date only)
 - [x] T2: Room dependency (approved by the supervisor)
   - Acceptance: Room (runtime, ktx, compiler via ksp) added to `libs.versions.toml` and the module; Hilt provides the database; an empty schema builds.
@@ -47,37 +47,37 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
 ## 4. Items UI
 - [ ] T10: Main screen with Active List (FR-3, FR-8, FR-9)
   - Acceptance: opens on the Active List; rows at least 64dp, with the whole row tappable; Checked below with strikethrough; Comment as secondary text; check and uncheck feel instant; Add button and an always-visible "Import from clipboard" button (inert until T20).
-  - Verify: Roborazzi screenshots (dark), emulator run.
+  - Verify: Roborazzi screenshots (dark).
   - Files: `ui/main/*`, tests
 - [ ] T11: Add and edit item screens (FR-7, FR-10)
   - Acceptance: text field focused; "+ comment" reveals Comment; "save and add another"; blank rejected; "list full (100 items)"; the fold message appears and says whether the Item is Checked.
-  - Verify: Compose tests, screenshots, emulator.
+  - Verify: Compose tests, screenshots.
   - Files: `ui/item/*`, tests
 - [ ] T12: Delete with undo, and check/uncheck all (FR-11, FR-13)
   - Acceptance: snackbar undo restores the Item at its position; the two bulk actions reachable from the main screen; Item Order unchanged.
-  - Verify: Compose tests, emulator.
+  - Verify: Compose tests.
   - Files: `ui/main/*`, tests
 - [ ] T13: Empty state (FR-1)
   - Acceptance: with no Lists, an empty state invites creating the first List.
-  - Verify: screenshot, emulator.
+  - Verify: screenshot.
   - Files: `ui/main/*`
 - [ ] T14: Drag to reorder Unchecked Items (FR-12)
   - Acceptance: drag changes Item Order via the domain mapping; Checked Items are not draggable. Decision on the library vs hand-rolled comes first (ask before adding a dependency).
-  - Verify: Compose test, emulator on drag.
+  - Verify: Compose test.
   - Files: `ui/main/*`, maybe `gradle/libs.versions.toml`
 
 ## 5. Lists Panel
 - [ ] T15: Panel, switching and create (FR-1, FR-2)
   - Acceptance: left panel opens and closes; Active List highlighted and pinned on top; tapping activates; creating makes the new List active; empty name rejected; duplicate names allowed.
-  - Verify: Compose tests, screenshots, emulator.
+  - Verify: Compose tests, screenshots.
   - Files: `ui/panel/*`, tests
 - [ ] T16: Rename, clone, delete (FR-4, FR-5, FR-6)
   - Acceptance: rename; clone "<name> (copy)" not activated, first in Panel Order; delete asks for confirmation, then offers undo, and falls back correctly.
-  - Verify: Compose tests, emulator.
+  - Verify: Compose tests.
   - Files: `ui/panel/*`
 - [ ] T17: Manual Panel Order (FR-2)
   - Acceptance: dragging non-active Lists reorders them and the manual order persists; the Active List cannot be dragged.
-  - Verify: Compose test, emulator.
+  - Verify: Compose test.
   - Files: `ui/panel/*`
 
 ## 6. Sharing
@@ -87,15 +87,15 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Files: `share/*`, `ui/*`
 - [ ] T19: Open Share Link intent (FR-15)
   - Acceptance: a `listitnicer://` view intent opens the Import Screen, both cold start and while running (`onNewIntent`).
-  - Verify: Robolectric tests, plus `adb shell am start -a android.intent.action.VIEW -d '<link>'` on the emulator.
+  - Verify: Robolectric tests.
   - Files: `AndroidManifest.xml`, `MainActivity.kt`, `share/*`
 - [ ] T20: Import from clipboard (FR-16)
   - Acceptance: reads the clipboard only on button tap; finds the link in surrounding text; otherwise "nothing to import" and no change.
-  - Verify: Robolectric test (clipboard never read without a tap), emulator.
+  - Verify: Robolectric test (clipboard never read without a tap).
   - Files: `share/*`, `ui/main/*`
 - [ ] T21: Import Screen, Merge and Undo (FR-17, FR-18, FR-19, FR-20)
   - Acceptance: target selection (Active List default, another List, or New List pre-filled "Imported list – <date>"); with no Lists, New List is the default; summary counts with the won't-fit count; Merge makes the target active; Cancel changes nothing; invalid-link error; undo removes exactly the added Items (and the created List).
-  - Verify: Compose tests, screenshots, emulator round trip (UJ-3 and UJ-4).
+  - Verify: Compose tests, screenshots.
   - Files: `ui/importer/*`, tests
 
 ## 7. Polish and verification
@@ -104,8 +104,8 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Verify: lint, a screenshot in French on key screens.
   - Files: `res/values*/strings.xml`
 - [ ] T23: Success-criteria pass
-  - Acceptance: tick each item of the SPEC's Success Criteria with evidence (tests, emulator, manifest check); rows at least 64dp; restart and reboot persistence; performance check on opening a link.
-  - Verify: `./scripts/check.sh full`, emulator walk-through.
+  - Acceptance: tick each item of the SPEC's Success Criteria with evidence (tests, screenshots, manifest check); rows at least 64dp; restart and reboot persistence; performance check on opening a link.
+  - Verify: `./scripts/check.sh full`. The emulator walk-through is done by the supervisor (`./scripts/review-emulator.sh`).
   - Files: none expected
 - [ ] T24: Real-phone link test (PRD §9, owner Jolan)
   - Acceptance: record whether Telegram, Google Messages and WhatsApp make the link tappable; record the decision on whether clipboard import is the fallback or the main path.

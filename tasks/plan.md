@@ -19,9 +19,9 @@ Domain core and the codec have no Android dependency, so they come first and can
 1. **Foundation**: baseline green, minSdk decided, `INTERNET` absent, Room and Hilt wired. *Checkpoint: `./scripts/check.sh full` green on the renamed skeleton, and screenshots re-recorded.*
 2. **Domain core**: ItemKey, display ordering, add/edit folding, Merge, Undo-merge diff, Share Link codec (all pure). *Checkpoint: `domain/` ≥ 90% coverage, every FR-7, FR-10, FR-14 (size threshold), FR-18 and FR-19 rule has a test.*
 3. **Data layer**: Room schema, repositories, active-list pointer, Panel Order rules, clone, delete-with-fallback. *Checkpoint: Robolectric tests show data surviving a DB reopen, plus the Panel Order and fallback rules.*
-4. **Items UI**: main screen on the Active List, large rows, check/uncheck, comments, add and edit screens, delete with undo, reorder, check/uncheck all, 100-item cap. *Checkpoint: screenshots, and the emulator run shows the display rule working. This is the first thing you can use.*
-5. **Lists Panel**: panel, create, rename, clone, delete with undo, switching, manual order, empty state. *Checkpoint: emulator walk through UJ-1 and UJ-2.*
-6. **Sharing**: share sheet with the 3,500-char warning, `listitnicer://` intent filter, clipboard import, Import Screen, Merge, Undo Merge, invalid-link error. *Checkpoint: emulator round trip (UJ-3, UJ-4) by firing an `adb` view intent with a generated link.*
+4. **Items UI**: main screen on the Active List, large rows, check/uncheck, comments, add and edit screens, delete with undo, reorder, check/uncheck all, 100-item cap. *Checkpoint: screenshots show the display rule working (supervisor confirms in the emulator). This is the first thing you can use.*
+5. **Lists Panel**: panel, create, rename, clone, delete with undo, switching, manual order, empty state. *Checkpoint: screenshots and Compose tests for UJ-1 and UJ-2; supervisor walks them in the emulator.*
+6. **Sharing**: share sheet with the 3,500-char warning, `listitnicer://` intent filter, clipboard import, Import Screen, Merge, Undo Merge, invalid-link error. *Checkpoint: Robolectric and Compose tests for UJ-3 and UJ-4; supervisor does the emulator round trip with an `adb` view intent and a generated link.*
 7. **Polish and verification**: French strings, theme, a final success-criteria pass, manifest check, install on a real phone and test link clickability in Telegram, Google Messages and WhatsApp (PRD §9). *Checkpoint: every item in the SPEC's Success Criteria ticked.*
 
 ## Decisions needed before they block work

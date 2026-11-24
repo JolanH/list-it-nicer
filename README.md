@@ -20,7 +20,7 @@ Run everything through `./dev.sh`; it runs Gradle in the dev container.
 | `./dev.sh recordRoborazziDebug` | Re-records the reference screenshots in `app/src/test/screenshots/`. |
 | `./dev.sh verifyRoborazziDebug` | Compares the screens with those references. |
 | `./dev.sh assembleRelease` | Release APK, unsigned unless the signing files exist (see Releases). |
-| `./dev.sh emulator` | Pixel 8 emulator in the browser (see below). |
+| `./scripts/review-emulator.sh` | Pixel 8 emulator in the browser, for human review only (see below). |
 | `./dev.sh --shell` | A shell inside the container. |
 
 ### Checks (`CONSTRAINTS.md`)
@@ -75,7 +75,7 @@ To build a signed APK locally, put the keystore in the repository root and creat
 
 You need Docker with Compose, `/dev/kvm` (hardware virtualisation) and about 12 GB of free disk.
 
-1. Start it from the repository root: `./dev.sh emulator`. It builds the debug APK, builds the emulator image if
+1. Start it from the repository root: `./scripts/review-emulator.sh` (same as `./dev.sh emulator`; not part of the quality gate). It builds the debug APK, builds the emulator image if
    needed, then starts the container.
 2. Wait for **`emulator ready: open http://localhost:6080/...`** in the terminal.
 3. Open <http://localhost:6080/vnc.html?autoconnect=true&resize=scale> in your browser. You see a Pixel 8 with the
