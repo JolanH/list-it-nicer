@@ -21,7 +21,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: Unchecked by Item Order then Checked by Item Order; check, uncheck, check all and uncheck all never change Item Order; moving within the Unchecked sublist maps back to Item Order indices (FR-12), and Checked Items cannot be moved.
   - Verify: unit tests.
   - Files: `domain/Item.kt`, `domain/ItemOrdering.kt`, tests
-- [ ] T5: Add and edit folding (FR-7, FR-10)
+- [x] T5: Add and edit folding (FR-7, FR-10)
   - Acceptance: duplicate key folds into the existing Item (text, position, checked state kept); the Comment rule (one side, equal kept once, "existing / new"); returns a result saying whether it folded and whether the Item is Checked; blank text rejected; 100-Item cap; case/accent/spacing-only edit of own text is a plain edit; an edit colliding with another key folds into it and removes the edited Item.
   - Verify: unit tests.
   - Files: `domain/ItemFolding.kt`, tests
