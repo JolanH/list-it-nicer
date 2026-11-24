@@ -3,7 +3,11 @@ package app.listitnicer.data
 import androidx.room.Database
 import androidx.room.RoomDatabase
 
-@Database(entities = [ListEntity::class], version = 1)
+@Database(entities = [ListEntity::class, ItemEntity::class, AppStateEntity::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun listDao(): ListDao
+
+    abstract fun itemDao(): ItemDao
+
+    abstract fun appStateDao(): AppStateDao
 }

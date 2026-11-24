@@ -35,7 +35,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Files: `domain/ShareLink.kt`, tests
 
 ## 3. Data layer
-- [ ] T8: Room schema and repositories (needs T2)
+- [x] T8: Room schema and repositories (needs T2)
   - Acceptance: lists and items persist (Item Order, checked, Comment); the Active List pointer persists; Panel Order is newest-first until the first manual reorder; the active list is excluded from Panel Order; a List leaving active goes first; clone (FR-5); delete with fallback to the first Panel Order List, and undo restore (FR-6); rename; empty name rejected.
   - Verify: Robolectric tests, including reopening the database.
   - Files: `data/*`, tests
