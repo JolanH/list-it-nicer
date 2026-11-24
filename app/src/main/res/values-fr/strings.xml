@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">List It Nicer</string>
+    <string name="main_add_item">Ajouter un article</string>
+    <string name="main_import_clipboard">Importer depuis le presse-papiers</string>
+</resources>

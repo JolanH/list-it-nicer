@@ -16,7 +16,7 @@ class MainActivityTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun `launching the app shows the title`() {
-        composeRule.onNodeWithText("List It Nicer").assertIsDisplayed()
+    fun `launching the app shows the always visible import button`() {
+        composeRule.onNodeWithText("Import from clipboard").assertIsDisplayed()
     }
 }

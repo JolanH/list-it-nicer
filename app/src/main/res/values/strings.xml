@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">List It Nicer</string>
-    <string name="main_title">List It Nicer</string>
+    <string name="main_add_item">Add item</string>
+    <string name="main_import_clipboard">Import from clipboard</string>
 </resources>

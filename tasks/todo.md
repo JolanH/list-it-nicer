@@ -45,7 +45,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Files: `data/*`, tests
 
 ## 4. Items UI
-- [ ] T10: Main screen with Active List (FR-3, FR-8, FR-9)
+- [x] T10: Main screen with Active List (FR-3, FR-8, FR-9)
   - Acceptance: opens on the Active List; rows at least 64dp, with the whole row tappable; Checked below with strikethrough; Comment as secondary text; check and uncheck feel instant; Add button and an always-visible "Import from clipboard" button (inert until T20).
   - Verify: Roborazzi screenshots (dark).
   - Files: `ui/main/*`, tests

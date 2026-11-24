@@ -1,0 +1,53 @@
+package app.listitnicer.screenshots
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import app.listitnicer.domain.Item
+import app.listitnicer.ui.main.MainContent
+import app.listitnicer.ui.main.MainUiState
+import app.listitnicer.ui.theme.ListItNicerTheme
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class MainContentScreenshotTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val state =
+        MainUiState(
+            listId = 1,
+            listName = "Groceries",
+            items =
+                listOf(
+                    Item(1, "Crème fraîche", "épaisse", checked = false),
+                    Item(2, "Baguette", null, checked = false),
+                    Item(3, "Lait demi-écrémé", "x2", checked = false),
+                    Item(4, "Œufs", "bio", checked = true),
+                    Item(5, "Beurre", null, checked = true),
+                ),
+        )
+
+    @Test
+    fun mainItemsDark() {
+        composeRule.setContent { ListItNicerTheme { MainContent(state, {}, {}, {}) } }
+
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_items_dark.png")
+    }
+
+    @Test
+    fun mainEmptyListDark() {
+        composeRule.setContent {
+            ListItNicerTheme { MainContent(state.copy(listName = "Empty", items = emptyList()), {}, {}, {}) }
+        }
+
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_empty_list_dark.png")
+    }
+}

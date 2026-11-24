@@ -1,0 +1,107 @@
+package app.listitnicer.ui.main
+
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import app.listitnicer.domain.Item
+import app.listitnicer.ui.theme.ListItNicerTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class MainContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val milk = Item(1, "Milk", "2 L", checked = false)
+    private val eggs = Item(2, "Eggs", null, checked = true)
+
+    private fun show(
+        state: MainUiState = MainUiState(listId = 1, listName = "Groceries", items = listOf(milk, eggs)),
+        onToggle: (Item) -> Unit = {},
+        onAdd: () -> Unit = {},
+        onImport: () -> Unit = {},
+    ) = composeRule.setContent {
+        ListItNicerTheme { MainContent(state, onToggle, onAdd, onImport) }
+    }
+
+    @Test
+    fun `shows the list name and every item with its comment as secondary text`() {
+        show()
+
+        composeRule.onNodeWithText("Groceries").assertIsDisplayed()
+        composeRule.onNodeWithText("Milk").assertIsDisplayed()
+        composeRule.onNodeWithText("2 L").assertIsDisplayed()
+        composeRule.onNodeWithText("Eggs").assertIsDisplayed()
+    }
+
+    @Test
+    fun `rows are at least 64dp high`() {
+        show()
+
+        composeRule.onNodeWithTag("item_1").assertHeightIsAtLeast(64.dp)
+        composeRule.onNodeWithTag("item_2").assertHeightIsAtLeast(64.dp)
+    }
+
+    @Test
+    fun `rows expose their checked state`() {
+        show()
+
+        composeRule.onNodeWithTag("item_1").assertIsOff()
+        composeRule.onNodeWithTag("item_2").assertIsOn()
+    }
+
+    @Test
+    fun `tapping the text of a row toggles that item`() {
+        val toggled = mutableListOf<Item>()
+        show(onToggle = { toggled += it })
+
+        composeRule.onNodeWithText("Milk").performClick()
+        composeRule.onNodeWithText("2 L").performClick()
+        composeRule.onNodeWithText("Eggs").performClick()
+
+        assertEquals(listOf(milk, milk, eggs), toggled)
+    }
+
+    @Test
+    fun `the add button and the always visible import button call back`() {
+        var added = 0
+        var imported = 0
+        show(onAdd = { added++ }, onImport = { imported++ })
+
+        composeRule.onNodeWithContentDescription("Add item").performClick()
+        composeRule.onNodeWithText("Import from clipboard").assertIsDisplayed().performClick()
+
+        assertEquals(1, added)
+        assertEquals(1, imported)
+    }
+
+    @Test
+    fun `the import button is shown even when the list has no items`() {
+        show(MainUiState(listId = 1, listName = "Empty", items = emptyList()))
+
+        composeRule.onNodeWithText("Import from clipboard").assertIsDisplayed()
+    }
+
+    @Test
+    fun `with no active list the import button is still shown and there is no add button`() {
+        show(MainUiState(listId = null, listName = null, items = emptyList()))
+
+        composeRule.onNodeWithText("Import from clipboard").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Add item").assertDoesNotExist()
+    }
+
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertDoesNotExist() = assertDoesNotExist()
+}
