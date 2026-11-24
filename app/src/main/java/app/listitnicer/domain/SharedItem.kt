@@ -5,3 +5,5 @@ data class SharedItem(
     val text: String,
     val comment: String?,
 )
+
+fun Item.toSharedItem() = SharedItem(text, comment)

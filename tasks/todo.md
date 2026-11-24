@@ -29,7 +29,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: adds absent keys unchecked in link order; existing Items untouched (Checked stays Checked); nothing removed; link-internal duplicates collapse to the first; idempotent; cap respected with a "won't fit" count; summary counts (new, already present, won't fit); undo diff removes exactly the added Items.
   - Verify: unit tests, including an idempotence and a property-style test.
   - Files: `domain/Merge.kt`, tests
-- [ ] T7: Share Link codec (FR-14, FR-18)
+- [x] T7: Share Link codec (FR-14, FR-18)
   - Acceptance: `listitnicer://import?v=1&d=<payload>` round-trips Items (text, Comment) in order; no name or checked state in the link; link extraction from arbitrary clipboard text (first occurrence); corrupt, truncated, wrong-scheme and unknown-version links return a typed error; "too long" flag above 3,500 characters; a 100-Item French fixture stays within the expected size.
   - Verify: unit tests.
   - Files: `domain/ShareLink.kt`, tests
