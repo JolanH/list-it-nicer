@@ -37,7 +37,7 @@ class MainContentScreenshotTest {
 
     @Test
     fun mainItemsDark() {
-        composeRule.setContent { ListItNicerTheme { MainContent(state, {}, {}, {}) } }
+        composeRule.setContent { ListItNicerTheme { MainContent(state, {}, {}, {}, {}) } }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_items_dark.png")
     }
@@ -45,7 +45,7 @@ class MainContentScreenshotTest {
     @Test
     fun mainEmptyListDark() {
         composeRule.setContent {
-            ListItNicerTheme { MainContent(state.copy(listName = "Empty", items = emptyList()), {}, {}, {}) }
+            ListItNicerTheme { MainContent(state.copy(listName = "Empty", items = emptyList()), {}, {}, {}, {}) }
         }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_empty_list_dark.png")

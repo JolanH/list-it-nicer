@@ -2,4 +2,17 @@
     <string name="app_name">List It Nicer</string>
     <string name="main_add_item">Add item</string>
     <string name="main_import_clipboard">Import from clipboard</string>
+    <string name="main_edit_item">Edit</string>
+    <string name="item_form_add_title">Add item</string>
+    <string name="item_form_edit_title">Edit item</string>
+    <string name="item_form_text_label">Item</string>
+    <string name="item_form_comment_label">Comment</string>
+    <string name="item_form_add_comment">+ comment</string>
+    <string name="item_form_save">Save</string>
+    <string name="item_form_save_add_another">Save and add another</string>
+    <string name="item_form_cancel">Cancel</string>
+    <string name="item_error_blank">Enter an item name</string>
+    <string name="item_error_list_full">List full (100 items)</string>
+    <string name="item_folded_checked">Already in the list (checked)</string>
+    <string name="item_folded_unchecked">Already in the list (not checked)</string>
 </resources>

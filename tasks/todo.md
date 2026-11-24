@@ -49,7 +49,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: opens on the Active List; rows at least 64dp, with the whole row tappable; Checked below with strikethrough; Comment as secondary text; check and uncheck feel instant; Add button and an always-visible "Import from clipboard" button (inert until T20).
   - Verify: Roborazzi screenshots (dark).
   - Files: `ui/main/*`, tests
-- [ ] T11: Add and edit item screens (FR-7, FR-10)
+- [x] T11: Add and edit item screens (FR-7, FR-10)
   - Acceptance: text field focused; "+ comment" reveals Comment; "save and add another"; blank rejected; "list full (100 items)"; the fold message appears and says whether the Item is Checked.
   - Verify: Compose tests, screenshots.
   - Files: `ui/item/*`, tests

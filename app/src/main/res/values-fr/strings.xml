@@ -2,4 +2,17 @@
     <string name="app_name">List It Nicer</string>
     <string name="main_add_item">Ajouter un article</string>
     <string name="main_import_clipboard">Importer depuis le presse-papiers</string>
+    <string name="main_edit_item">Modifier</string>
+    <string name="item_form_add_title">Ajouter un article</string>
+    <string name="item_form_edit_title">Modifier l\'article</string>
+    <string name="item_form_text_label">Article</string>
+    <string name="item_form_comment_label">Commentaire</string>
+    <string name="item_form_add_comment">+ commentaire</string>
+    <string name="item_form_save">Enregistrer</string>
+    <string name="item_form_save_add_another">Enregistrer et ajouter un autre</string>
+    <string name="item_form_cancel">Annuler</string>
+    <string name="item_error_blank">Saisissez un nom d\'article</string>
+    <string name="item_error_list_full">Liste pleine (100 articles)</string>
+    <string name="item_folded_checked">Déjà dans la liste (coché)</string>
+    <string name="item_folded_unchecked">Déjà dans la liste (non coché)</string>
 </resources>

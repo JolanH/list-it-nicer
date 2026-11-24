@@ -5,10 +5,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import app.listitnicer.domain.Item
 import app.listitnicer.ui.theme.ListItNicerTheme
@@ -32,9 +34,10 @@ class MainContentTest {
         state: MainUiState = MainUiState(listId = 1, listName = "Groceries", items = listOf(milk, eggs)),
         onToggle: (Item) -> Unit = {},
         onAdd: () -> Unit = {},
+        onEdit: (Item) -> Unit = {},
         onImport: () -> Unit = {},
     ) = composeRule.setContent {
-        ListItNicerTheme { MainContent(state, onToggle, onAdd, onImport) }
+        ListItNicerTheme { MainContent(state, onToggle, onAdd, onEdit, onImport) }
     }
 
     @Test
@@ -86,6 +89,27 @@ class MainContentTest {
 
         assertEquals(1, added)
         assertEquals(1, imported)
+    }
+
+    @Test
+    fun `long pressing a row offers Edit for that item`() {
+        val edited = mutableListOf<Item>()
+        show(onEdit = { edited += it })
+
+        composeRule.onNodeWithTag("item_2").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Edit").assertIsDisplayed().performClick()
+
+        assertEquals(listOf(eggs), edited)
+    }
+
+    @Test
+    fun `a long press does not toggle the item`() {
+        val toggled = mutableListOf<Item>()
+        show(onToggle = { toggled += it })
+
+        composeRule.onNodeWithTag("item_1").performTouchInput { longClick() }
+
+        assertEquals(emptyList<Item>(), toggled)
     }
 
     @Test

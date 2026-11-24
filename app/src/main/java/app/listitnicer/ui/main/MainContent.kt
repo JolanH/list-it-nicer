@@ -1,6 +1,9 @@
 package app.listitnicer.ui.main
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,17 +14,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -29,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import app.listitnicer.R
@@ -53,13 +65,16 @@ fun MainContent(
     state: MainUiState,
     onToggle: (Item) -> Unit,
     onAdd: () -> Unit,
+    onEdit: (Item) -> Unit,
     onImportFromClipboard: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val addDescription = stringResource(R.string.main_add_item)
     Scaffold(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(state.listName.orEmpty()) }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (state.listId != null) {
                 SmallFloatingActionButton(
@@ -82,45 +97,60 @@ fun MainContent(
         },
     ) { padding ->
         LazyColumn(contentPadding = padding) {
-            items(state.items, key = { it.id }) { item -> ItemRow(item, onToggle) }
+            items(state.items, key = { it.id }) { item -> ItemRow(item, onToggle, onEdit) }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ItemRow(
     item: Item,
     onToggle: (Item) -> Unit,
+    onEdit: (Item) -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = MinRowHeight)
-                .testTag("item_${item.id}")
-                .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = { onToggle(item) })
-                .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start,
-    ) {
-        Checkbox(checked = item.checked, onCheckedChange = null)
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.padding(vertical = 8.dp)) {
-            val colors = MaterialTheme.colorScheme
-            val color = if (item.checked) colors.onSurfaceVariant else colors.onSurface
-            Text(
-                text = item.text,
-                style = MaterialTheme.typography.titleMedium,
-                color = color,
-                textDecoration = if (item.checked) TextDecoration.LineThrough else TextDecoration.None,
-            )
-            item.comment?.let {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MinRowHeight)
+                    .testTag("item_${item.id}")
+                    .combinedClickable(
+                        role = Role.Checkbox,
+                        onClick = { onToggle(item) },
+                        onLongClick = { menuOpen = true },
+                    )
+                    .semantics { toggleableState = ToggleableState(item.checked) }
+                    .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Start,
+        ) {
+            Checkbox(checked = item.checked, onCheckedChange = null)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.padding(vertical = 8.dp)) {
+                val colors = MaterialTheme.colorScheme
+                val color = if (item.checked) colors.onSurfaceVariant else colors.onSurface
                 Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = item.text,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = color,
+                    textDecoration = if (item.checked) TextDecoration.LineThrough else TextDecoration.None,
                 )
+                item.comment?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                }
             }
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.main_edit_item)) },
+                onClick = {
+                    menuOpen = false
+                    onEdit(item)
+                },
+            )
         }
     }
 }

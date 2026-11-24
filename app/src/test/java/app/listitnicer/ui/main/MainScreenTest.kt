@@ -1,0 +1,165 @@
+package app.listitnicer.ui.main
+
+import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import app.listitnicer.data.AppDatabase
+import app.listitnicer.data.ItemRepository
+import app.listitnicer.data.ListRepository
+import app.listitnicer.ui.item.ItemFormViewModel
+import app.listitnicer.ui.theme.ListItNicerTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class MainScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private lateinit var db: AppDatabase
+    private lateinit var items: ItemRepository
+    private var listId = 0L
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
+        val lists = ListRepository(db)
+        items = ItemRepository(db)
+        listId = runBlocking { lists.createList("Groceries")!! }
+        composeRule.setContent {
+            ListItNicerTheme { MainScreen(MainViewModel(lists, items), ItemFormViewModel(items)) }
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithContentDescription("Add item").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+        Dispatchers.resetMain()
+    }
+
+    private fun waitForText(text: String) =
+        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithTextCount(text) > 0 }
+
+    private fun waitForFormClosed() =
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithTag("item_text").fetchSemanticsNodes().isEmpty()
+        }
+
+    private fun waitForEmptyTextField() =
+        composeRule.waitUntil(5_000) {
+            val node = composeRule.onNodeWithTag("item_text").fetchSemanticsNode()
+            node.config[SemanticsProperties.EditableText].text.isEmpty()
+        }
+
+    private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTextCount(text: String) =
+        onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes().size
+
+    @Test
+    fun `add opens the form and save adds the item to the list`() {
+        composeRule.onNodeWithContentDescription("Add item").performClick()
+        composeRule.onNodeWithTag("item_text").performTextInput("Milk")
+        composeRule.onNodeWithText("Save").performClick()
+
+        waitForFormClosed()
+        waitForText("Milk")
+        composeRule.onNodeWithText("Milk").assertIsDisplayed()
+    }
+
+    @Test
+    fun `save and add another keeps the form open with empty fields`() {
+        composeRule.onNodeWithContentDescription("Add item").performClick()
+        composeRule.onNodeWithTag("item_text").performTextInput("Milk")
+        composeRule.onNodeWithText("Save and add another").performClick()
+        waitForEmptyTextField()
+        composeRule.onNodeWithTag("item_text").performTextInput("Eggs")
+        composeRule.onNodeWithText("Save").performClick()
+
+        waitForFormClosed()
+        waitForText("Eggs")
+        composeRule.onNodeWithText("Milk").assertIsDisplayed()
+        composeRule.onNodeWithText("Eggs").assertIsDisplayed()
+    }
+
+    @Test
+    fun `saving blank text keeps the form open with an error`() {
+        composeRule.onNodeWithContentDescription("Add item").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+
+        waitForText("Enter an item name")
+        composeRule.onNodeWithText("Enter an item name").assertIsDisplayed()
+        composeRule.onNodeWithTag("item_text").assertIsDisplayed()
+    }
+
+    @Test
+    fun `adding an existing item closes the form and tells whether it is checked`() {
+        runBlocking { items.add(listId, "Milk", null) }
+        waitForText("Milk")
+        composeRule.onNodeWithTag("item_${runBlocking { firstId() }}").performClick()
+        composeRule.onNodeWithContentDescription("Add item").performClick()
+        composeRule.onNodeWithTag("item_text").performTextInput("milk")
+        composeRule.onNodeWithText("Save").performClick()
+
+        waitForText("Already in the list (checked)")
+        composeRule.onNodeWithText("Already in the list (checked)").assertIsDisplayed()
+    }
+
+    @Test
+    fun `cancel returns to the list without adding`() {
+        composeRule.onNodeWithContentDescription("Add item").performClick()
+        composeRule.onNodeWithTag("item_text").performTextInput("Milk")
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        composeRule.onNodeWithTag("item_text").assertDoesNotExist()
+        composeRule.onNodeWithText("Milk").assertDoesNotExist()
+    }
+
+    @Test
+    fun `long press then Edit changes the item`() {
+        runBlocking { items.add(listId, "Milk", null) }
+        waitForText("Milk")
+        val id = runBlocking { firstId() }
+
+        composeRule.onNodeWithTag("item_$id").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Edit").performClick()
+        composeRule.onNodeWithTag("item_text").performTextReplacement("Oat milk")
+        composeRule.onNodeWithText("Save").performClick()
+
+        waitForFormClosed()
+        waitForText("Oat milk")
+        composeRule.onNodeWithText("Oat milk").assertIsDisplayed()
+        composeRule.onNodeWithText("Milk").assertDoesNotExist()
+    }
+
+    private suspend fun firstId() = items.observeItems(listId).first().first().id
+}
