@@ -35,9 +35,23 @@ class MainContentTest {
         onToggle: (Item) -> Unit = {},
         onAdd: () -> Unit = {},
         onEdit: (Item) -> Unit = {},
+        onDelete: (Item) -> Unit = {},
+        onCheckAll: () -> Unit = {},
+        onUncheckAll: () -> Unit = {},
         onImport: () -> Unit = {},
     ) = composeRule.setContent {
-        ListItNicerTheme { MainContent(state, onToggle, onAdd, onEdit, onImport) }
+        ListItNicerTheme {
+            MainContent(
+                state = state,
+                onToggle = onToggle,
+                onAdd = onAdd,
+                onEdit = onEdit,
+                onDelete = onDelete,
+                onCheckAll = onCheckAll,
+                onUncheckAll = onUncheckAll,
+                onImportFromClipboard = onImport,
+            )
+        }
     }
 
     @Test
@@ -100,6 +114,39 @@ class MainContentTest {
         composeRule.onNodeWithText("Edit").assertIsDisplayed().performClick()
 
         assertEquals(listOf(eggs), edited)
+    }
+
+    @Test
+    fun `long pressing a row offers Delete for that item`() {
+        val deleted = mutableListOf<Item>()
+        show(onDelete = { deleted += it })
+
+        composeRule.onNodeWithTag("item_1").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Delete").assertIsDisplayed().performClick()
+
+        assertEquals(listOf(milk), deleted)
+    }
+
+    @Test
+    fun `the overflow menu offers check all and uncheck all`() {
+        var checkAll = 0
+        var uncheckAll = 0
+        show(onCheckAll = { checkAll++ }, onUncheckAll = { uncheckAll++ })
+
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Check all").performClick()
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Uncheck all").performClick()
+
+        assertEquals(1, checkAll)
+        assertEquals(1, uncheckAll)
+    }
+
+    @Test
+    fun `without an active list there is no overflow menu`() {
+        show(MainUiState.NoList)
+
+        composeRule.onNodeWithContentDescription("More options").assertDoesNotExist()
     }
 
     @Test

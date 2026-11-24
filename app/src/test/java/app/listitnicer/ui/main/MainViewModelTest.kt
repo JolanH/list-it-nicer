@@ -98,4 +98,40 @@ class MainViewModelTest {
 
         assertEquals(emptyList<Any>(), state.items)
     }
+
+    private fun seed(vararg texts: String): Long =
+        runBlocking { lists.createList("L")!!.also { id -> texts.forEach { items.add(id, it, null) } } }
+
+    @Test
+    fun `delete removes the item and undo puts it back at its position`() {
+        seed("A", "B", "C")
+        val b = awaitState { it.items.size == 3 }.items.first { it.text == "B" }
+
+        val deleted = runBlocking { viewModel.delete(b) }
+        assertEquals(listOf("A", "C"), awaitState { it.items.size == 2 }.items.map { it.text })
+
+        runBlocking { viewModel.undoDelete(deleted!!) }
+        assertEquals(listOf("A", "B", "C"), awaitState { it.items.size == 3 }.items.map { it.text })
+    }
+
+    @Test
+    fun `delete with no active list does nothing`() {
+        awaitState { true }
+
+        assertNull(runBlocking { viewModel.delete(app.listitnicer.domain.Item(1, "x", null, false)) })
+    }
+
+    @Test
+    fun `check all and uncheck all keep the item order`() {
+        seed("A", "B", "C")
+        awaitState { it.items.size == 3 }
+
+        viewModel.setAllChecked(true)
+        val checked = awaitState { s -> s.items.size == 3 && s.items.all { it.checked } }
+        assertEquals(listOf("A", "B", "C"), checked.items.map { it.text })
+
+        viewModel.setAllChecked(false)
+        val unchecked = awaitState { s -> s.items.none { it.checked } }
+        assertEquals(listOf("A", "B", "C"), unchecked.items.map { it.text })
+    }
 }

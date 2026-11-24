@@ -28,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -162,4 +163,43 @@ class MainScreenTest {
     }
 
     private suspend fun firstId() = items.observeItems(listId).first().first().id
+
+    @Test
+    fun `delete removes the item and the Undo action brings it back`() {
+        runBlocking {
+            items.add(listId, "A", null)
+            items.add(listId, "B", null)
+        }
+        waitForText("B")
+        val b = runBlocking { items.observeItems(listId).first().first { it.text == "B" }.id }
+
+        composeRule.onNodeWithTag("item_$b").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Delete").performClick()
+
+        waitForText("Item deleted")
+        composeRule.onNodeWithText("B").assertDoesNotExist()
+
+        composeRule.onNodeWithText("Undo").performClick()
+
+        waitForText("B")
+        composeRule.onNodeWithText("B").assertIsDisplayed()
+        assertEquals(listOf("A", "B"), runBlocking { items.observeItems(listId).first() }.map { it.text })
+    }
+
+    @Test
+    fun `check all from the overflow menu checks every item`() {
+        runBlocking {
+            items.add(listId, "A", null)
+            items.add(listId, "B", null)
+        }
+        waitForText("B")
+
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Check all").performClick()
+
+        composeRule.waitUntil(5_000) {
+            runBlocking { items.observeItems(listId).first() }.all { it.checked }
+        }
+        assertEquals(listOf("A", "B"), runBlocking { items.observeItems(listId).first() }.map { it.text })
+    }
 }

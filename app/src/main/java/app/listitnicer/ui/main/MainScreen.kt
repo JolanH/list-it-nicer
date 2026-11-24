@@ -1,7 +1,9 @@
 package app.listitnicer.ui.main
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +36,8 @@ fun MainScreen(
     var resetCount by remember { mutableIntStateOf(0) }
     val foldedChecked = stringResource(R.string.item_folded_checked)
     val foldedUnchecked = stringResource(R.string.item_folded_unchecked)
+    val deletedMessage = stringResource(R.string.main_item_deleted)
+    val undoLabel = stringResource(R.string.main_undo)
 
     fun closeForm() {
         formOpen = false
@@ -81,6 +85,19 @@ fun MainScreen(
                 editingId = it.id
                 formOpen = true
             },
+            onDelete = { item ->
+                scope.launch {
+                    val deleted = viewModel.delete(item) ?: return@launch
+                    snackbar.currentSnackbarData?.dismiss()
+                    if (snackbar.showSnackbar(deletedMessage, undoLabel, duration = SnackbarDuration.Long) ==
+                        SnackbarResult.ActionPerformed
+                    ) {
+                        viewModel.undoDelete(deleted)
+                    }
+                }
+            },
+            onCheckAll = { viewModel.setAllChecked(true) },
+            onUncheckAll = { viewModel.setAllChecked(false) },
             onImportFromClipboard = {},
             snackbarHostState = snackbar,
         )

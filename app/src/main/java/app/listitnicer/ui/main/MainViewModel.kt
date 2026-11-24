@@ -2,6 +2,7 @@ package app.listitnicer.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.listitnicer.data.DeletedItem
 import app.listitnicer.data.ItemRepository
 import app.listitnicer.data.ListRepository
 import app.listitnicer.domain.Item
@@ -44,6 +45,17 @@ class MainViewModel
         fun toggle(item: Item) {
             val listId = uiState.value.listId ?: return
             viewModelScope.launch { items.setChecked(listId, item.id, !item.checked) }
+        }
+
+        suspend fun delete(item: Item): DeletedItem? = uiState.value.listId?.let { items.delete(it, item.id) }
+
+        suspend fun undoDelete(deleted: DeletedItem) {
+            uiState.value.listId?.let { items.undoDelete(it, deleted) }
+        }
+
+        fun setAllChecked(checked: Boolean) {
+            val listId = uiState.value.listId ?: return
+            viewModelScope.launch { items.setAllChecked(listId, checked) }
         }
 
         private companion object {

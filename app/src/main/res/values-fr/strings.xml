@@ -15,4 +15,10 @@
     <string name="item_error_list_full">Liste pleine (100 articles)</string>
     <string name="item_folded_checked">Déjà dans la liste (coché)</string>
     <string name="item_folded_unchecked">Déjà dans la liste (non coché)</string>
+    <string name="main_delete_item">Supprimer</string>
+    <string name="main_item_deleted">Article supprimé</string>
+    <string name="main_undo">Annuler</string>
+    <string name="main_more_options">Plus d\'options</string>
+    <string name="main_check_all">Tout cocher</string>
+    <string name="main_uncheck_all">Tout décocher</string>
 </resources>

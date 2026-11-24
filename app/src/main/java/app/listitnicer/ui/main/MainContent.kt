@@ -19,6 +19,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallFloatingActionButton
@@ -66,6 +67,9 @@ fun MainContent(
     onToggle: (Item) -> Unit,
     onAdd: () -> Unit,
     onEdit: (Item) -> Unit,
+    onDelete: (Item) -> Unit,
+    onCheckAll: () -> Unit,
+    onUncheckAll: () -> Unit,
     onImportFromClipboard: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -73,7 +77,12 @@ fun MainContent(
     val addDescription = stringResource(R.string.main_add_item)
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(state.listName.orEmpty()) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(state.listName.orEmpty()) },
+                actions = { if (state.listId != null) OverflowMenu(onCheckAll, onUncheckAll) },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (state.listId != null) {
@@ -97,7 +106,7 @@ fun MainContent(
         },
     ) { padding ->
         LazyColumn(contentPadding = padding) {
-            items(state.items, key = { it.id }) { item -> ItemRow(item, onToggle, onEdit) }
+            items(state.items, key = { it.id }) { item -> ItemRow(item, onToggle, onEdit, onDelete) }
         }
     }
 }
@@ -108,6 +117,7 @@ private fun ItemRow(
     item: Item,
     onToggle: (Item) -> Unit,
     onEdit: (Item) -> Unit,
+    onDelete: (Item) -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Box {
@@ -149,6 +159,43 @@ private fun ItemRow(
                 onClick = {
                     menuOpen = false
                     onEdit(item)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.main_delete_item)) },
+                onClick = {
+                    menuOpen = false
+                    onDelete(item)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun OverflowMenu(
+    onCheckAll: () -> Unit,
+    onUncheckAll: () -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val description = stringResource(R.string.main_more_options)
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = description }) {
+            Text("\u22EE", style = MaterialTheme.typography.titleLarge)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.main_check_all)) },
+                onClick = {
+                    open = false
+                    onCheckAll()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.main_uncheck_all)) },
+                onClick = {
+                    open = false
+                    onUncheckAll()
                 },
             )
         }

@@ -53,7 +53,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: text field focused; "+ comment" reveals Comment; "save and add another"; blank rejected; "list full (100 items)"; the fold message appears and says whether the Item is Checked.
   - Verify: Compose tests, screenshots.
   - Files: `ui/item/*`, tests
-- [ ] T12: Delete with undo, and check/uncheck all (FR-11, FR-13)
+- [x] T12: Delete with undo, and check/uncheck all (FR-11, FR-13)
   - Acceptance: snackbar undo restores the Item at its position; the two bulk actions reachable from the main screen; Item Order unchanged.
   - Verify: Compose tests.
   - Files: `ui/main/*`, tests

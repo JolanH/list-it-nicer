@@ -15,4 +15,10 @@
     <string name="item_error_list_full">List full (100 items)</string>
     <string name="item_folded_checked">Already in the list (checked)</string>
     <string name="item_folded_unchecked">Already in the list (not checked)</string>
+    <string name="main_delete_item">Delete</string>
+    <string name="main_item_deleted">Item deleted</string>
+    <string name="main_undo">Undo</string>
+    <string name="main_more_options">More options</string>
+    <string name="main_check_all">Check all</string>
+    <string name="main_uncheck_all">Uncheck all</string>
 </resources>

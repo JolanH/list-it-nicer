@@ -1,5 +1,9 @@
 package app.listitnicer.screenshots
 
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import app.listitnicer.domain.Item
@@ -37,7 +41,7 @@ class MainContentScreenshotTest {
 
     @Test
     fun mainItemsDark() {
-        composeRule.setContent { ListItNicerTheme { MainContent(state, {}, {}, {}, {}) } }
+        composeRule.setContent { ListItNicerTheme { MainContent(state, {}, {}, {}, {}, {}, {}, {}) } }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_items_dark.png")
     }
@@ -45,9 +49,31 @@ class MainContentScreenshotTest {
     @Test
     fun mainEmptyListDark() {
         composeRule.setContent {
-            ListItNicerTheme { MainContent(state.copy(listName = "Empty", items = emptyList()), {}, {}, {}, {}) }
+            ListItNicerTheme {
+                MainContent(
+                    state.copy(listName = "Empty", items = emptyList()),
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                )
+            }
         }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_empty_list_dark.png")
+    }
+
+    @Test
+    fun mainUndoSnackbarDark() {
+        composeRule.setContent {
+            val host = remember { SnackbarHostState() }
+            LaunchedEffect(Unit) { host.showSnackbar("Item deleted", "Undo", duration = SnackbarDuration.Indefinite) }
+            ListItNicerTheme { MainContent(state, {}, {}, {}, {}, {}, {}, {}, snackbarHostState = host) }
+        }
+
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_undo_snackbar_dark.png")
     }
 }
