@@ -6,9 +6,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import app.listitnicer.data.ListSummary
+import app.listitnicer.data.PanelState
 import app.listitnicer.domain.Item
 import app.listitnicer.ui.main.MainContent
 import app.listitnicer.ui.main.MainUiState
+import app.listitnicer.ui.panel.ListsPanelContent
 import app.listitnicer.ui.theme.ListItNicerTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -88,5 +91,23 @@ class MainContentScreenshotTest {
         }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/main_no_lists_dark.png")
+    }
+
+    @Test
+    fun listsPanelDark() {
+        composeRule.setContent {
+            ListItNicerTheme {
+                ListsPanelContent(
+                    PanelState(
+                        active = ListSummary(1, "Groceries"),
+                        others = listOf(ListSummary(2, "Hardware"), ListSummary(3, "Fête d'anniversaire")),
+                    ),
+                    onSelect = {},
+                    onNewList = {},
+                )
+            }
+        }
+
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/lists_panel_dark.png")
     }
 }

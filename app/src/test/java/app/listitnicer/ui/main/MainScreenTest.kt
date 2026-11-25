@@ -20,6 +20,7 @@ import app.listitnicer.data.AppDatabase
 import app.listitnicer.data.ItemRepository
 import app.listitnicer.data.ListRepository
 import app.listitnicer.ui.item.ItemFormViewModel
+import app.listitnicer.ui.panel.PanelViewModel
 import app.listitnicer.ui.theme.ListItNicerTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,6 +45,7 @@ class MainScreenTest {
     val composeRule = createComposeRule()
 
     private lateinit var db: AppDatabase
+    private lateinit var lists: ListRepository
     private lateinit var items: ItemRepository
     private var listId = 0L
 
@@ -52,11 +54,17 @@ class MainScreenTest {
         Dispatchers.setMain(Dispatchers.Unconfined)
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
-        val lists = ListRepository(db)
+        lists = ListRepository(db)
         items = ItemRepository(db)
         listId = runBlocking { lists.createList("Groceries")!! }
         composeRule.setContent {
-            ListItNicerTheme { MainScreen(MainViewModel(lists, items), ItemFormViewModel(items)) }
+            ListItNicerTheme {
+                MainScreen(
+                    MainViewModel(lists, items),
+                    ItemFormViewModel(items),
+                    PanelViewModel(lists),
+                )
+            }
         }
         composeRule.waitUntil(15_000) {
             composeRule.onAllNodesWithContentDescription("Add item").fetchSemanticsNodes().isNotEmpty()
@@ -201,5 +209,35 @@ class MainScreenTest {
             runBlocking { items.observeItems(listId).first() }.all { it.checked }
         }
         assertEquals(listOf("A", "B"), runBlocking { items.observeItems(listId).first() }.map { it.text })
+    }
+
+    @Test
+    fun `the panel lists the lists and creating one makes it active and closes the panel`() {
+        composeRule.onNodeWithContentDescription("Open lists").performClick()
+        composeRule.onNodeWithText("New list").performClick()
+        composeRule.onNodeWithTag("list_name").performTextInput("Hardware")
+        composeRule.onNodeWithText("Create").performClick()
+
+        waitForText("Hardware")
+        composeRule.waitUntil(15_000) {
+            composeRule.onAllNodesWithTag("list_name").fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithText("Hardware").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Add item").assertIsDisplayed()
+    }
+
+    @Test
+    fun `tapping another list in the panel switches to it`() {
+        runBlocking { lists.createList("Hardware") }
+        composeRule.waitUntil(15_000) {
+            composeRule.onAllNodesWithTextCount("Hardware") > 0
+        }
+        composeRule.onNodeWithContentDescription("Open lists").performClick()
+        composeRule.onNodeWithText("Groceries").assertIsDisplayed()
+        composeRule.onNodeWithText("Groceries").performClick()
+
+        composeRule.waitUntil(15_000) { composeRule.onAllNodesWithTextCount("New list") == 0 }
+        composeRule.onNodeWithText("Hardware").assertDoesNotExist()
+        composeRule.onNodeWithText("Groceries").assertIsDisplayed()
     }
 }

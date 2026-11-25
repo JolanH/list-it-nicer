@@ -24,4 +24,11 @@
     <string name="main_no_lists_title">Aucune liste pour l\'instant</string>
     <string name="main_no_lists_hint">Créez votre première liste pour ajouter des articles.</string>
     <string name="main_create_list">Créer une liste</string>
+    <string name="main_open_lists">Ouvrir les listes</string>
+    <string name="panel_new_list">Nouvelle liste</string>
+    <string name="create_list_title">Nouvelle liste</string>
+    <string name="create_list_name_label">Nom</string>
+    <string name="create_list_create">Créer</string>
+    <string name="create_list_cancel">Annuler</string>
+    <string name="create_list_error_blank">Saisissez un nom de liste</string>
 </resources>

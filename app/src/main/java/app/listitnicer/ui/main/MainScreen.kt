@@ -1,9 +1,13 @@
 package app.listitnicer.ui.main
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,14 +24,21 @@ import app.listitnicer.ui.item.ItemFeedback
 import app.listitnicer.ui.item.ItemFormContent
 import app.listitnicer.ui.item.ItemFormMode
 import app.listitnicer.ui.item.ItemFormViewModel
+import app.listitnicer.ui.panel.CreateListDialog
+import app.listitnicer.ui.panel.ListsPanelContent
+import app.listitnicer.ui.panel.PanelViewModel
 import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
     viewModel: MainViewModel = hiltViewModel(),
     formViewModel: ItemFormViewModel = hiltViewModel(),
+    panelViewModel: PanelViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
+    val panel by panelViewModel.panel.collectAsState()
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    var showCreateList by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var formOpen by rememberSaveable { mutableStateOf(false) }
@@ -76,33 +87,66 @@ fun MainScreen(
             onCancel = ::closeForm,
         )
     } else {
-        // Import from clipboard is wired in T20.
-        MainContent(
-            state = state,
-            onToggle = viewModel::toggle,
-            onAdd = { formOpen = true },
-            onEdit = {
-                editingId = it.id
-                formOpen = true
-            },
-            onDelete = { item ->
-                scope.launch {
-                    val deleted = viewModel.delete(item) ?: return@launch
-                    snackbar.currentSnackbarData?.dismiss()
-                    if (snackbar.showSnackbar(deletedMessage, undoLabel, duration = SnackbarDuration.Long) ==
-                        SnackbarResult.ActionPerformed
-                    ) {
-                        viewModel.undoDelete(deleted)
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                ModalDrawerSheet {
+                    // Composed only while open or animating, so the closed panel is not in the semantics tree.
+                    if (drawerState.currentValue != DrawerValue.Closed || drawerState.targetValue != DrawerValue.Closed) {
+                        ListsPanelContent(
+                            panel = panel,
+                            onSelect = {
+                                panelViewModel.activate(it)
+                                scope.launch { drawerState.close() }
+                            },
+                            onNewList = { showCreateList = true },
+                        )
                     }
                 }
             },
-            onCheckAll = { viewModel.setAllChecked(true) },
-            onUncheckAll = { viewModel.setAllChecked(false) },
-            // Create list is wired to the create-list flow in T15.
-            onCreateList = {},
-            onMoveUnchecked = viewModel::moveUnchecked,
-            onImportFromClipboard = {},
-            snackbarHostState = snackbar,
+        ) {
+            // Import from clipboard is wired in T20.
+            MainContent(
+                state = state,
+                onToggle = viewModel::toggle,
+                onAdd = { formOpen = true },
+                onEdit = {
+                    editingId = it.id
+                    formOpen = true
+                },
+                onDelete = { item ->
+                    scope.launch {
+                        val deleted = viewModel.delete(item) ?: return@launch
+                        snackbar.currentSnackbarData?.dismiss()
+                        if (snackbar.showSnackbar(deletedMessage, undoLabel, duration = SnackbarDuration.Long) ==
+                            SnackbarResult.ActionPerformed
+                        ) {
+                            viewModel.undoDelete(deleted)
+                        }
+                    }
+                },
+                onCheckAll = { viewModel.setAllChecked(true) },
+                onUncheckAll = { viewModel.setAllChecked(false) },
+                onCreateList = { showCreateList = true },
+                onMoveUnchecked = viewModel::moveUnchecked,
+                onImportFromClipboard = {},
+                snackbarHostState = snackbar,
+                onOpenPanel = { scope.launch { drawerState.open() } },
+            )
+        }
+    }
+
+    if (showCreateList) {
+        CreateListDialog(
+            onConfirm = { name ->
+                scope.launch {
+                    if (panelViewModel.create(name)) {
+                        showCreateList = false
+                        drawerState.close()
+                    }
+                }
+            },
+            onDismiss = { showCreateList = false },
         )
     }
 }

@@ -24,4 +24,11 @@
     <string name="main_no_lists_title">No lists yet</string>
     <string name="main_no_lists_hint">Create your first list to start adding items.</string>
     <string name="main_create_list">Create a list</string>
+    <string name="main_open_lists">Open lists</string>
+    <string name="panel_new_list">New list</string>
+    <string name="create_list_title">New list</string>
+    <string name="create_list_name_label">Name</string>
+    <string name="create_list_create">Create</string>
+    <string name="create_list_cancel">Cancel</string>
+    <string name="create_list_error_blank">Enter a list name</string>
 </resources>

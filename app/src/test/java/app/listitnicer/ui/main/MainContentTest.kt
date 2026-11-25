@@ -44,6 +44,7 @@ class MainContentTest {
         onCreateList: () -> Unit = {},
         onMove: (Int, Int) -> Unit = { _, _ -> },
         onImport: () -> Unit = {},
+        onOpenPanel: () -> Unit = {},
     ) = composeRule.setContent {
         ListItNicerTheme {
             MainContent(
@@ -57,6 +58,7 @@ class MainContentTest {
                 onCreateList = onCreateList,
                 onMoveUnchecked = onMove,
                 onImportFromClipboard = onImport,
+                onOpenPanel = onOpenPanel,
             )
         }
     }
@@ -201,6 +203,16 @@ class MainContentTest {
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertDoesNotExist() = assertDoesNotExist()
+
+    @Test
+    fun `the open lists button calls back`() {
+        var opened = 0
+        show(onOpenPanel = { opened++ })
+
+        composeRule.onNodeWithContentDescription("Open lists").performClick()
+
+        assertEquals(1, opened)
+    }
 
     // --- drag to reorder (FR-12) ---
 

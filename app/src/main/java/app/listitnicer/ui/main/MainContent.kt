@@ -86,6 +86,7 @@ fun MainContent(
     onCreateList: () -> Unit,
     onMoveUnchecked: (from: Int, to: Int) -> Unit,
     onImportFromClipboard: () -> Unit,
+    onOpenPanel: () -> Unit = {},
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -95,6 +96,7 @@ fun MainContent(
         topBar = {
             TopAppBar(
                 title = { Text(state.listName.orEmpty()) },
+                navigationIcon = { OpenPanelButton(onOpenPanel) },
                 actions = { if (state.listId != null) OverflowMenu(onCheckAll, onUncheckAll) },
             )
         },
@@ -374,5 +376,13 @@ private fun ItemList(
                     },
             )
         }
+    }
+}
+
+@Composable
+private fun OpenPanelButton(onOpenPanel: () -> Unit) {
+    val description = stringResource(R.string.main_open_lists)
+    IconButton(onClick = onOpenPanel, modifier = Modifier.semantics { contentDescription = description }) {
+        Text("\u2630", style = MaterialTheme.typography.titleLarge)
     }
 }
