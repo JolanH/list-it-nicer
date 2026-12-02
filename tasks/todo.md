@@ -85,7 +85,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: opens the share sheet with a one-line message and the link alone on the next line; links over 3,500 characters show the warning with share anyway or cancel.
   - Verify: Robolectric test for the intent, screenshot for the dialog.
   - Files: `share/*`, `ui/*`
-- [ ] T19: Open Share Link intent (FR-15)
+- [x] T19: Open Share Link intent (FR-15)
   - Acceptance: a `listitnicer://` view intent opens the Import Screen, both cold start and while running (`onNewIntent`).
   - Verify: Robolectric tests.
   - Files: `AndroidManifest.xml`, `MainActivity.kt`, `share/*`

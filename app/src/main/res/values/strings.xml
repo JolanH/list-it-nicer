@@ -47,4 +47,6 @@
     <string name="share_long_title">Long link</string>
     <string name="share_long_message">This list makes a link so long that some messaging apps may cut it, and a cut link cannot be opened.</string>
     <string name="share_long_anyway">Share anyway</string>
+    <string name="import_title">Import list</string>
+    <string name="import_cancel">Cancel</string>
 </resources>

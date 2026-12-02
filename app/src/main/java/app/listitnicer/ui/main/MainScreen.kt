@@ -10,6 +10,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,6 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import app.listitnicer.R
 import app.listitnicer.domain.ShareLink
 import app.listitnicer.share.shareListIntent
+import app.listitnicer.ui.importer.ImportContent
 import app.listitnicer.ui.item.ItemFeedback
 import app.listitnicer.ui.item.ItemFormContent
 import app.listitnicer.ui.item.ItemFormMode
@@ -44,6 +46,8 @@ fun MainScreen(
     viewModel: MainViewModel = hiltViewModel(),
     formViewModel: ItemFormViewModel = hiltViewModel(),
     panelViewModel: PanelViewModel = hiltViewModel(),
+    incomingLink: String? = null,
+    onIncomingLinkTaken: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val panel by panelViewModel.panel.collectAsState()
@@ -67,6 +71,23 @@ fun MainScreen(
     val deletedMessage = stringResource(R.string.main_item_deleted)
     val undoLabel = stringResource(R.string.main_undo)
 
+    var importLink by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun openImport(link: String) {
+        importLink = link
+        // The Import Screen takes over: no dialog may stay on top of it.
+        showCreateList = false
+        renamingId = null
+        deletingId = null
+        longLink = null
+    }
+    LaunchedEffect(incomingLink) {
+        if (incomingLink != null) {
+            openImport(incomingLink)
+            onIncomingLinkTaken()
+        }
+    }
+
     fun closeForm() {
         formOpen = false
         editingId = null
@@ -75,7 +96,10 @@ fun MainScreen(
 
     val listId = state.listId
     val editing = state.items.firstOrNull { it.id == editingId }
-    if (formOpen && listId != null && (editingId == null || editing != null)) {
+    if (importLink != null) {
+        BackHandler { importLink = null }
+        ImportContent(onCancel = { importLink = null })
+    } else if (formOpen && listId != null && (editingId == null || editing != null)) {
         BackHandler { closeForm() }
         ItemFormContent(
             mode = if (editing == null) ItemFormMode.Add else ItemFormMode.Edit(editing),

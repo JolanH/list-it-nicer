@@ -47,4 +47,6 @@
     <string name="share_long_title">Lien long</string>
     <string name="share_long_message">Cette liste donne un lien si long que certaines messageries peuvent le couper, et un lien coupé ne peut pas être ouvert.</string>
     <string name="share_long_anyway">Partager quand même</string>
+    <string name="import_title">Importer une liste</string>
+    <string name="import_cancel">Annuler</string>
 </resources>
