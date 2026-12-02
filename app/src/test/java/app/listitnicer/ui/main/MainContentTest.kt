@@ -1,5 +1,8 @@
 package app.listitnicer.ui.main
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -285,5 +288,24 @@ class MainContentTest {
         drag(id = 1, rows = 5f)
 
         assertEquals(listOf(0 to 1), moves)
+    }
+
+    @Test
+    fun `a drag after the items have changed moves from the current position`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        var state by mutableStateOf(MainUiState(1, "L", listOf(a, b, c)))
+        composeRule.setContent {
+            ListItNicerTheme {
+                MainContent(state, {}, {}, {}, {}, {}, {}, {}, { from, to -> moves += from to to }, {})
+            }
+        }
+        // The handle has been touched once before the items change.
+        drag(id = 1, rows = 0.3f)
+        state = state.copy(items = listOf(b, c, a))
+        composeRule.waitForIdle()
+
+        drag(id = 1, rows = -2.5f)
+
+        assertEquals(listOf(2 to 0), moves)
     }
 }

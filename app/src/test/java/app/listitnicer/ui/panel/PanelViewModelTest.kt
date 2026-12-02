@@ -132,4 +132,23 @@ class PanelViewModelTest {
 
         awaitPanel { it.active?.name == "Hardware" && it.others.size == 1 }
     }
+
+    @Test
+    fun `move stores a manual panel order`() {
+        runBlocking { listOf("A", "B", "C", "Active").forEach { viewModel.create(it) } }
+        assertEquals(listOf("C", "B", "A"), awaitPanel { it.others.size == 3 }.others.map { it.name })
+
+        viewModel.move(from = 0, to = 2)
+
+        awaitPanel { panel -> panel.others.map { it.name } == listOf("B", "A", "C") }
+    }
+
+    @Test
+    fun `move ignores positions outside the panel`() {
+        runBlocking { listOf("A", "Active").forEach { viewModel.create(it) } }
+
+        viewModel.move(from = 0, to = 5)
+
+        assertEquals(listOf("A"), awaitPanel { it.others.isNotEmpty() }.others.map { it.name })
+    }
 }

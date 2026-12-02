@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
@@ -24,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -34,10 +37,11 @@ import androidx.compose.ui.unit.dp
 import app.listitnicer.R
 import app.listitnicer.data.ListSummary
 import app.listitnicer.data.PanelState
+import app.listitnicer.ui.common.rememberDragReorder
 
 private val MinRowHeight = 56.dp
 
-/** Lists Panel (FR-2): the Active List highlighted and pinned on top, then the others in Panel Order. */
+/** Lists Panel (FR-2): the Active List highlighted and pinned on top, then the others, draggable, in Panel Order. */
 @Composable
 fun ListsPanelContent(
     panel: PanelState,
@@ -46,13 +50,25 @@ fun ListsPanelContent(
     onRename: (ListSummary) -> Unit = {},
     onClone: (ListSummary) -> Unit = {},
     onDelete: (ListSummary) -> Unit = {},
+    onMove: (from: Int, to: Int) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val actions = ListActions(onSelect, onRename, onClone, onDelete)
+    val listState = rememberLazyListState()
+    val rows = remember(panel) { listOfNotNull(panel.active) + panel.others }
+    val reorder = rememberDragReorder(listState, rows, { it.id }, { it.id != panel.active?.id }, onMove)
     Column(modifier = modifier.padding(vertical = 16.dp)) {
-        LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
-            panel.active?.let { active -> item(key = active.id) { ListRow(active, selected = true, actions) } }
-            items(panel.others, key = { it.id }) { list -> ListRow(list, selected = false, actions) }
+        LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
+            items(reorder.shown, key = { it.id }) { list ->
+                val selected = list.id == panel.active?.id
+                ListRow(
+                    list = list,
+                    selected = selected,
+                    actions = actions,
+                    dragHandle = if (selected) null else reorder.handle(list.id),
+                    modifier = reorder.draggedModifier(list.id) ?: Modifier.animateItem(),
+                )
+            }
         }
         FilledTonalButton(onClick = onNewList, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(stringResource(R.string.panel_new_list))
@@ -72,13 +88,15 @@ private fun ListRow(
     list: ListSummary,
     selected: Boolean,
     actions: ListActions,
+    dragHandle: Modifier?,
+    modifier: Modifier = Modifier,
 ) {
     val background = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     val content = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .heightIn(min = MinRowHeight)
                 .background(background)
@@ -93,6 +111,11 @@ private fun ListRow(
             color = content,
             modifier = Modifier.weight(1f).padding(vertical = 8.dp),
         )
+        if (dragHandle != null) {
+            Box(dragHandle.size(48.dp).testTag("list_drag_handle_${list.id}"), contentAlignment = Alignment.Center) {
+                Text("\u2261", style = MaterialTheme.typography.headlineSmall, color = content)
+            }
+        }
         ListOptions(list, content, actions)
     }
 }

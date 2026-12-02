@@ -1,12 +1,16 @@
 package app.listitnicer.ui.panel
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import app.listitnicer.data.ListSummary
 import app.listitnicer.data.PanelState
 import app.listitnicer.ui.theme.ListItNicerTheme
@@ -116,5 +120,52 @@ class ListsPanelContentTest {
         composeRule.onNodeWithText("Rename").performClick()
 
         assertEquals(listOf("rename Hardware", "clone Hardware", "delete Hardware", "rename Groceries"), calls)
+    }
+
+    // --- manual Panel Order (FR-2) ---
+
+    private val moves = mutableListOf<Pair<Int, Int>>()
+
+    private fun showReorderable() =
+        composeRule.setContent {
+            ListItNicerTheme {
+                ListsPanelContent(panel, onSelect = {}, onNewList = {}, onMove = { from, to -> moves += from to to })
+            }
+        }
+
+    private fun drag(
+        id: Long,
+        rows: Float,
+    ) {
+        val handle = composeRule.onNode(hasTestTag("list_drag_handle_$id"), useUnmergedTree = true)
+        val rowHeight = composeRule.onNodeWithText("Hardware").fetchSemanticsNode().size.height
+        handle.performTouchInput { swipe(center, center + Offset(0f, rowHeight * rows), durationMillis = 600) }
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun `only the lists that are not active have a drag handle`() {
+        showReorderable()
+
+        composeRule.onNode(hasTestTag("list_drag_handle_2"), useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNode(hasTestTag("list_drag_handle_1"), useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `dragging a list down moves it in panel order`() {
+        showReorderable()
+
+        drag(id = 2, rows = 1.5f)
+
+        assertEquals(listOf(0 to 1), moves)
+    }
+
+    @Test
+    fun `a list cannot be dragged above the active list`() {
+        showReorderable()
+
+        drag(id = 3, rows = -5f)
+
+        assertEquals(listOf(1 to 0), moves)
     }
 }

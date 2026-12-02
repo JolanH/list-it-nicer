@@ -117,6 +117,7 @@ fun MainScreen(
                             onRename = { renamingId = it.id },
                             onClone = { list -> panelViewModel.clone(list.id) { copyName.format(it) } },
                             onDelete = { deletingId = it.id },
+                            onMove = panelViewModel::move,
                         )
                     }
                 }

@@ -2,7 +2,6 @@ package app.listitnicer.ui.main
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,16 +35,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,9 +50,9 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import app.listitnicer.R
 import app.listitnicer.domain.Item
+import app.listitnicer.ui.common.rememberDragReorder
 
 /** What the main screen shows. [items] are already in display order (Unchecked first, then Checked). */
 data class MainUiState(
@@ -254,24 +248,7 @@ private fun EmptyState(
     }
 }
 
-/** Row geometry captured when a drag starts, so the drop slot never depends on a layout that is catching up. */
-private class DragSession(
-    val id: Long,
-    val from: Int,
-    /** Unchecked Items other than the dragged one, in order. */
-    val others: List<Item>,
-    val tops: Map<Long, Int>,
-    val sizes: Map<Long, Int>,
-    val firstTop: Int,
-    /** Centers of [others], with ±infinity for rows scrolled out of view. */
-    val otherCenters: List<Float>,
-)
-
-/**
- * The Items as a list in which Unchecked Items can be dragged by their handle (FR-12). The order is reshuffled
- * locally while dragging and committed once on release; Checked Items have no handle and stay below.
- * Dragging does not scroll the list, so a move stays within the visible rows.
- */
+/** The Items as a list in which Unchecked Items can be dragged by their handle (FR-12); Checked Items stay below. */
 @Composable
 private fun ItemList(
     items: List<Item>,
@@ -282,98 +259,16 @@ private fun ItemList(
     onMoveUnchecked: (from: Int, to: Int) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    // Local order while dragging and until the stored order arrives (a new `items` resets it).
-    var local by remember(items) { mutableStateOf(items) }
-    val onMove = rememberUpdatedState(onMoveUnchecked)
-    var session by remember { mutableStateOf<DragSession?>(null) }
-    var slot by remember { mutableIntStateOf(0) }
-    var translation by remember { mutableFloatStateOf(0f) }
-    var dragTotal by remember { mutableFloatStateOf(0f) }
-
-    fun startDrag(id: Long) {
-        val unchecked = local.filter { !it.checked }
-        val visible = listState.layoutInfo.visibleItemsInfo.associateBy { it.key }
-        val self = visible[id] ?: return
-        val others = unchecked.filter { it.id != id }
-        val firstVisible = listState.firstVisibleItemIndex
-        val centers =
-            others.map { other ->
-                val info = visible[other.id]
-                when {
-                    info != null -> info.offset + info.size / 2f
-                    local.indexOfFirst { it.id == other.id } < firstVisible -> Float.NEGATIVE_INFINITY
-                    else -> Float.POSITIVE_INFINITY
-                }
-            }
-        val from = unchecked.indexOfFirst { it.id == id }
-        val first = visible[unchecked.first().id]?.offset ?: self.offset
-        session =
-            DragSession(
-                id, from, others,
-                tops = visible.mapValues { it.value.offset }.mapKeys { it.key as Long },
-                sizes = visible.mapValues { it.value.size }.mapKeys { it.key as Long },
-                firstTop = first,
-                otherCenters = centers,
-            )
-        slot = from
-        translation = 0f
-    }
-
-    fun dragBy(total: Float) {
-        val drag = session ?: return
-        val center = drag.tops.getValue(drag.id) + drag.sizes.getValue(drag.id) / 2f + total
-        val k = drag.otherCenters.count { it < center }
-        val dragged = items.first { it.id == drag.id }
-        val unchecked = drag.others.take(k) + dragged + drag.others.drop(k)
-        local = unchecked + items.filter { it.checked }
-        slot = k
-        val slotTop = drag.firstTop + drag.others.take(k).sumOf { drag.sizes[it.id] ?: 0 }
-        translation = drag.tops.getValue(drag.id) + total - slotTop
-    }
-
+    val reorder = rememberDragReorder(listState, items, { it.id }, { !it.checked }, onMoveUnchecked)
     LazyColumn(state = listState, contentPadding = padding) {
-        items(local, key = { it.id }) { item ->
-            val handle =
-                if (item.checked) {
-                    null
-                } else {
-                    Modifier.pointerInput(item.id) {
-                        detectDragGestures(
-                            onDragStart = {
-                                dragTotal = 0f
-                                startDrag(item.id)
-                            },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                dragTotal += amount.y
-                                dragBy(dragTotal)
-                            },
-                            onDragEnd = {
-                                val finished = session
-                                session = null
-                                translation = 0f
-                                if (finished != null && slot != finished.from) onMove.value(finished.from, slot)
-                            },
-                            onDragCancel = {
-                                session = null
-                                translation = 0f
-                                local = items
-                            },
-                        )
-                    }
-                }
+        items(reorder.shown, key = { it.id }) { item ->
             ItemRow(
                 item = item,
                 onToggle = onToggle,
                 onEdit = onEdit,
                 onDelete = onDelete,
-                dragHandle = handle,
-                modifier =
-                    if (session?.id == item.id) {
-                        Modifier.zIndex(1f).graphicsLayer { translationY = translation }
-                    } else {
-                        Modifier.animateItem()
-                    },
+                dragHandle = if (item.checked) null else reorder.handle(item.id),
+                modifier = reorder.draggedModifier(item.id) ?: Modifier.animateItem(),
             )
         }
     }

@@ -4,8 +4,11 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import app.listitnicer.data.ListSummary
 import app.listitnicer.data.PanelState
 import app.listitnicer.domain.Item
@@ -109,5 +112,31 @@ class MainContentScreenshotTest {
         }
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/lists_panel_dark.png")
+    }
+
+    @Test
+    fun listsPanelDraggingDark() {
+        composeRule.setContent {
+            ListItNicerTheme {
+                ListsPanelContent(
+                    PanelState(
+                        active = ListSummary(1, "Groceries"),
+                        others = listOf(ListSummary(2, "Hardware"), ListSummary(3, "Fête d'anniversaire")),
+                    ),
+                    onSelect = {},
+                    onNewList = {},
+                )
+            }
+        }
+        composeRule.onNode(hasTestTag("list_drag_handle_2"), useUnmergedTree = true).performTouchInput {
+            down(center)
+            moveBy(Offset(0f, height * 1.8f))
+        }
+
+        // Let the row that makes room finish sliding into place.
+        composeRule.mainClock.advanceTimeBy(2_000)
+        composeRule.waitForIdle()
+
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/lists_panel_dragging_dark.png")
     }
 }

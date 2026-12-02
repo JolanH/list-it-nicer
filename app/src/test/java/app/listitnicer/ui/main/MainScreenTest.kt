@@ -2,8 +2,10 @@ package app.listitnicer.ui.main
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.listitnicer.data.AppDatabase
@@ -314,5 +317,20 @@ class MainScreenTest {
 
         waitForText("Milk")
         assertEquals(listOf("Groceries"), panelNames())
+    }
+
+    @Test
+    fun `dragging a list in the panel keeps the new order`() {
+        runBlocking { listOf("A", "B", "Current").forEach { lists.createList(it) } }
+        waitForText("Current")
+        composeRule.onNodeWithContentDescription("Open lists").performClick()
+        val first = runBlocking { lists.panel() }.others.first()
+        val rowHeight = composeRule.onNodeWithText(first.name).fetchSemanticsNode().size.height
+
+        composeRule.onNode(hasTestTag("list_drag_handle_${first.id}"), useUnmergedTree = true).performTouchInput {
+            swipe(center, center + Offset(0f, rowHeight * 1.5f), durationMillis = 600)
+        }
+
+        composeRule.waitUntil(15_000) { panelNames() == listOf("Current", "A", "B", "Groceries") }
     }
 }

@@ -40,6 +40,20 @@ class PanelViewModel
             viewModelScope.launch { lists.cloneList(id, copyName) }
         }
 
+        /** Moves a non-active List; [from] and [to] are positions among those in Panel Order (FR-2). */
+        fun move(
+            from: Int,
+            to: Int,
+        ) {
+            viewModelScope.launch {
+                val ids = lists.panel().others.mapTo(mutableListOf()) { it.id }
+                if (from in ids.indices && to in ids.indices) {
+                    ids.add(to, ids.removeAt(from))
+                    lists.reorderPanel(ids)
+                }
+            }
+        }
+
         suspend fun delete(id: Long): DeletedList? = lists.deleteList(id)
 
         suspend fun undoDelete(deleted: DeletedList) = lists.undoDelete(deleted)

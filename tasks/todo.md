@@ -75,7 +75,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: rename; clone "<name> (copy)" not activated, first in Panel Order; delete asks for confirmation, then offers undo, and falls back correctly.
   - Verify: Compose tests.
   - Files: `ui/panel/*`
-- [ ] T17: Manual Panel Order (FR-2)
+- [x] T17: Manual Panel Order (FR-2)
   - Acceptance: dragging non-active Lists reorders them and the manual order persists; the Active List cannot be dragged.
   - Verify: Compose test.
   - Files: `ui/panel/*`
