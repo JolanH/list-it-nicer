@@ -99,7 +99,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Files: `ui/importer/*`, tests
 
 ## 7. Polish and verification
-- [ ] T22: French and strings audit
+- [x] T22: French and strings audit
   - Acceptance: every user-visible string in `values/` and `values-fr/`; the device language switches the UI; no hard-coded text.
   - Verify: lint, a screenshot in French on key screens.
   - Files: `res/values*/strings.xml`

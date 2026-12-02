@@ -2,7 +2,8 @@ package app.listitnicer.ui.item
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -45,7 +46,7 @@ sealed interface ItemFormMode {
  * Add and edit screen (FR-7, FR-10). [feedback] is shown under the fields. Changing [resetCount] clears the
  * fields and refocuses the text field, for "save and add another".
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ItemFormContent(
     mode: ItemFormMode,
@@ -98,7 +99,8 @@ fun ItemFormContent(
                 TextButton(onClick = { showComment = true }) { Text(stringResource(R.string.item_form_add_comment)) }
             }
             FeedbackText(feedback)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            // A button that does not fit moves to the next line instead of being squeezed (long French labels).
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 TextButton(onClick = onCancel) { Text(stringResource(R.string.item_form_cancel)) }
                 if (editing == null) {
                     OutlinedButton(onClick = { onSubmit(text, comment, true) }) {

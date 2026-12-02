@@ -209,7 +209,7 @@ class ListRepositoryTest {
         }
         create("Other")
 
-        val cloneId = runBlocking { repo.cloneList(source) }!!
+        val cloneId = runBlocking { repo.cloneList(source) { "$it (copy)" } }!!
 
         assertEquals("Other", panel().active?.name)
         assertEquals(listOf("Groceries (copy)", "Groceries"), names(panel().others))
@@ -223,7 +223,7 @@ class ListRepositoryTest {
 
     @Test
     fun `clone of an unknown list returns null`() {
-        assertNull(runBlocking { repo.cloneList(999) })
+        assertNull(runBlocking { repo.cloneList(999) { it } })
     }
 
     // --- delete and undo ---

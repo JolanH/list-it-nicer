@@ -78,7 +78,7 @@ class ListRepository
         /** Copies the List, named by [copyName], into the first Panel Order slot, without activating it (FR-5). */
         suspend fun cloneList(
             id: Long,
-            copyName: (String) -> String = { "$it (copy)" },
+            copyName: (String) -> String,
         ): Long? =
             db.withTransaction {
                 val source = lists.byId(id) ?: return@withTransaction null
