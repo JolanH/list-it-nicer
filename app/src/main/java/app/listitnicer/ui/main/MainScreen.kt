@@ -25,10 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import app.listitnicer.R
+import app.listitnicer.data.AppliedMerge
 import app.listitnicer.domain.ShareLink
 import app.listitnicer.share.clipboardText
 import app.listitnicer.share.shareListIntent
-import app.listitnicer.ui.importer.ImportContent
+import app.listitnicer.ui.importer.ImportRoute
+import app.listitnicer.ui.importer.ImportViewModel
 import app.listitnicer.ui.item.ItemFeedback
 import app.listitnicer.ui.item.ItemFormContent
 import app.listitnicer.ui.item.ItemFormMode
@@ -47,6 +49,7 @@ fun MainScreen(
     viewModel: MainViewModel = hiltViewModel(),
     formViewModel: ItemFormViewModel = hiltViewModel(),
     panelViewModel: PanelViewModel = hiltViewModel(),
+    importViewModel: ImportViewModel = hiltViewModel(),
     incomingLink: String? = null,
     onIncomingLinkTaken: () -> Unit = {},
     readClipboard: (() -> String?)? = null,
@@ -113,9 +116,26 @@ fun MainScreen(
 
     val listId = state.listId
     val editing = state.items.firstOrNull { it.id == editingId }
-    if (importLink != null) {
-        BackHandler { importLink = null }
-        ImportContent(onCancel = { importLink = null })
+
+    fun onMerged(applied: AppliedMerge) {
+        importLink = null
+        closeForm()
+        scope.launch {
+            drawerState.snapTo(DrawerValue.Closed)
+            snackbar.currentSnackbarData?.dismiss()
+            val count = applied.addedIds.size
+            val message = context.resources.getQuantityString(R.plurals.import_merged, count, count)
+            if (snackbar.showSnackbar(message, undoLabel, duration = SnackbarDuration.Long) ==
+                SnackbarResult.ActionPerformed
+            ) {
+                importViewModel.undo(applied)
+            }
+        }
+    }
+
+    val opened = importLink
+    if (opened != null) {
+        ImportRoute(opened, importViewModel, onCancel = { importLink = null }, onMerged = ::onMerged)
     } else if (formOpen && listId != null && (editingId == null || editing != null)) {
         BackHandler { closeForm() }
         ItemFormContent(

@@ -93,7 +93,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: reads the clipboard only on button tap; finds the link in surrounding text; otherwise "nothing to import" and no change.
   - Verify: Robolectric test (clipboard never read without a tap).
   - Files: `share/*`, `ui/main/*`
-- [ ] T21: Import Screen, Merge and Undo (FR-17, FR-18, FR-19, FR-20)
+- [x] T21: Import Screen, Merge and Undo (FR-17, FR-18, FR-19, FR-20)
   - Acceptance: target selection (Active List default, another List, or New List pre-filled "Imported list – <date>"); with no Lists, New List is the default; summary counts with the won't-fit count; Merge makes the target active; Cancel changes nothing; invalid-link error; undo removes exactly the added Items (and the created List).
   - Verify: Compose tests, screenshots.
   - Files: `ui/importer/*`, tests

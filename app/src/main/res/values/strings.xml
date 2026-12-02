@@ -50,4 +50,27 @@
     <string name="import_title">Import list</string>
     <string name="import_cancel">Cancel</string>
     <string name="main_nothing_to_import">Nothing to import</string>
+    <string name="import_merge">Merge</string>
+    <string name="import_target">Add to</string>
+    <string name="import_new_list">New list</string>
+    <string name="import_default_name">Imported list – %1$s</string>
+    <string name="import_summary">%1$s, %2$s</string>
+    <string name="import_error_damaged">This link is damaged or incomplete. Nothing was changed.</string>
+    <string name="import_error_version">This link needs a newer version of List It Nicer. Nothing was changed.</string>
+    <plurals name="import_new_items">
+        <item quantity="one">%d new item</item>
+        <item quantity="other">%d new items</item>
+    </plurals>
+    <plurals name="import_already_present">
+        <item quantity="one">%d already in the list</item>
+        <item quantity="other">%d already in the list</item>
+    </plurals>
+    <plurals name="import_wont_fit">
+        <item quantity="one">%d item won\'t fit (100 per list)</item>
+        <item quantity="other">%d items won\'t fit (100 per list)</item>
+    </plurals>
+    <plurals name="import_merged">
+        <item quantity="one">%d item added</item>
+        <item quantity="other">%d items added</item>
+    </plurals>
 </resources>

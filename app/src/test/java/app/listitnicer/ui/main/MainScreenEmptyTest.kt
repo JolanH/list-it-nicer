@@ -12,8 +12,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.listitnicer.data.AppDatabase
+import app.listitnicer.data.ImportRepository
 import app.listitnicer.data.ItemRepository
 import app.listitnicer.data.ListRepository
+import app.listitnicer.ui.importer.ImportViewModel
 import app.listitnicer.ui.item.ItemFormViewModel
 import app.listitnicer.ui.panel.PanelViewModel
 import app.listitnicer.ui.theme.ListItNicerTheme
@@ -52,6 +54,7 @@ class MainScreenEmptyTest {
                     MainViewModel(lists, items),
                     ItemFormViewModel(items),
                     PanelViewModel(lists),
+                    ImportViewModel(lists, items, ImportRepository(db, lists, items)),
                 )
             }
         }

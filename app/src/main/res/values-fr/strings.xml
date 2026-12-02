@@ -50,4 +50,31 @@
     <string name="import_title">Importer une liste</string>
     <string name="import_cancel">Annuler</string>
     <string name="main_nothing_to_import">Rien à importer</string>
+    <string name="import_merge">Fusionner</string>
+    <string name="import_target">Ajouter à</string>
+    <string name="import_new_list">Nouvelle liste</string>
+    <string name="import_default_name">Liste importée – %1$s</string>
+    <string name="import_summary">%1$s, %2$s</string>
+    <string name="import_error_damaged">Ce lien est abîmé ou incomplet. Rien n\'a été modifié.</string>
+    <string name="import_error_version">Ce lien demande une version plus récente de List It Nicer. Rien n\'a été modifié.</string>
+    <plurals name="import_new_items">
+        <item quantity="one">%d nouvel article</item>
+        <item quantity="many">%d nouveaux articles</item>
+        <item quantity="other">%d nouveaux articles</item>
+    </plurals>
+    <plurals name="import_already_present">
+        <item quantity="one">%d déjà dans la liste</item>
+        <item quantity="many">%d déjà dans la liste</item>
+        <item quantity="other">%d déjà dans la liste</item>
+    </plurals>
+    <plurals name="import_wont_fit">
+        <item quantity="one">%d article ne rentrera pas (100 par liste)</item>
+        <item quantity="many">%d articles ne rentreront pas (100 par liste)</item>
+        <item quantity="other">%d articles ne rentreront pas (100 par liste)</item>
+    </plurals>
+    <plurals name="import_merged">
+        <item quantity="one">%d article ajouté</item>
+        <item quantity="many">%d articles ajoutés</item>
+        <item quantity="other">%d articles ajoutés</item>
+    </plurals>
 </resources>
