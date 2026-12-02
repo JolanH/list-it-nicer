@@ -1,6 +1,7 @@
 package app.listitnicer.ui.main
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -17,7 +18,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import app.listitnicer.R
 import app.listitnicer.ui.item.ItemFeedback
@@ -28,6 +31,8 @@ import app.listitnicer.ui.panel.CreateListDialog
 import app.listitnicer.ui.panel.ListsPanelContent
 import app.listitnicer.ui.panel.PanelViewModel
 import kotlinx.coroutines.launch
+
+private val PanelWidth = 280.dp
 
 @Composable
 fun MainScreen(
@@ -87,12 +92,15 @@ fun MainScreen(
             onCancel = ::closeForm,
         )
     } else {
+        BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
-                ModalDrawerSheet {
+                // The width is fixed: a sheet that changes size while it starts opening snaps back to closed.
+                ModalDrawerSheet(modifier = Modifier.width(PanelWidth)) {
                     // Composed only while open or animating, so the closed panel is not in the semantics tree.
-                    if (drawerState.currentValue != DrawerValue.Closed || drawerState.targetValue != DrawerValue.Closed) {
+                    val closed = drawerState.isClosed && drawerState.targetValue == DrawerValue.Closed
+                    if (!closed) {
                         ListsPanelContent(
                             panel = panel,
                             onSelect = {

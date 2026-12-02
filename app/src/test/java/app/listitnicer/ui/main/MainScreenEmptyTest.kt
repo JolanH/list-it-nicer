@@ -31,7 +31,8 @@ import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+// No screen size qualifier: under Robolectric a dialog holding a text field never goes idle at w411dp-h891dp.
+@Config(qualifiers = "xxhdpi")
 class MainScreenEmptyTest {
     @get:Rule
     val composeRule = createComposeRule()

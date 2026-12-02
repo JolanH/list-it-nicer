@@ -67,7 +67,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Files: `ui/main/*`, maybe `gradle/libs.versions.toml`
 
 ## 5. Lists Panel
-- [ ] T15: Panel, switching and create (FR-1, FR-2)
+- [x] T15: Panel, switching and create (FR-1, FR-2)
   - Acceptance: left panel opens and closes; Active List highlighted and pinned on top; tapping activates; creating makes the new List active; empty name rejected; duplicate names allowed.
   - Verify: Compose tests, screenshots.
   - Files: `ui/panel/*`, tests

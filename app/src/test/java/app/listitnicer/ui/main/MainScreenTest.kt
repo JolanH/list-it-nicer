@@ -1,9 +1,10 @@
 package app.listitnicer.ui.main
 
 import android.content.Context
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -30,19 +31,24 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+// Native graphics: in legacy mode taps on the open Lists Panel land on the scrim behind it.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+// No screen size qualifier: under Robolectric a dialog holding a text field never goes idle at w411dp-h891dp.
+@Config(qualifiers = "xxhdpi")
 class MainScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var db: AppDatabase
     private lateinit var lists: ListRepository
@@ -239,5 +245,16 @@ class MainScreenTest {
         composeRule.waitUntil(15_000) { composeRule.onAllNodesWithTextCount("New list") == 0 }
         composeRule.onNodeWithText("Hardware").assertDoesNotExist()
         composeRule.onNodeWithText("Groceries").assertIsDisplayed()
+    }
+
+    @Test
+    fun `back closes the open panel`() {
+        composeRule.onNodeWithContentDescription("Open lists").performClick()
+        composeRule.onNodeWithText("New list").assertIsDisplayed()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.waitUntil(15_000) { composeRule.onAllNodesWithTextCount("New list") == 0 }
+        assertFalse(composeRule.activity.isFinishing)
     }
 }
