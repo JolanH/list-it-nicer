@@ -89,7 +89,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: a `listitnicer://` view intent opens the Import Screen, both cold start and while running (`onNewIntent`).
   - Verify: Robolectric tests.
   - Files: `AndroidManifest.xml`, `MainActivity.kt`, `share/*`
-- [ ] T20: Import from clipboard (FR-16)
+- [x] T20: Import from clipboard (FR-16)
   - Acceptance: reads the clipboard only on button tap; finds the link in surrounding text; otherwise "nothing to import" and no change.
   - Verify: Robolectric test (clipboard never read without a tap).
   - Files: `share/*`, `ui/main/*`

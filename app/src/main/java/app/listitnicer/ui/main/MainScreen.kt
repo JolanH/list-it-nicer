@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import app.listitnicer.R
 import app.listitnicer.domain.ShareLink
+import app.listitnicer.share.clipboardText
 import app.listitnicer.share.shareListIntent
 import app.listitnicer.ui.importer.ImportContent
 import app.listitnicer.ui.item.ItemFeedback
@@ -48,6 +49,7 @@ fun MainScreen(
     panelViewModel: PanelViewModel = hiltViewModel(),
     incomingLink: String? = null,
     onIncomingLinkTaken: () -> Unit = {},
+    readClipboard: (() -> String?)? = null,
 ) {
     val state by viewModel.uiState.collectAsState()
     val panel by panelViewModel.panel.collectAsState()
@@ -85,6 +87,21 @@ fun MainScreen(
         if (incomingLink != null) {
             openImport(incomingLink)
             onIncomingLinkTaken()
+        }
+    }
+
+    val nothingToImport = stringResource(R.string.main_nothing_to_import)
+
+    fun importFromClipboard() {
+        val text = if (readClipboard != null) readClipboard() else context.clipboardText()
+        val link = text?.let(ShareLink::extract)
+        if (link != null) {
+            openImport(link)
+        } else {
+            scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                snackbar.showSnackbar(nothingToImport)
+            }
         }
     }
 
@@ -153,7 +170,6 @@ fun MainScreen(
                 }
             },
         ) {
-            // Import from clipboard is wired in T20.
             MainContent(
                 state = state,
                 onToggle = viewModel::toggle,
@@ -177,7 +193,7 @@ fun MainScreen(
                 onUncheckAll = { viewModel.setAllChecked(false) },
                 onCreateList = { showCreateList = true },
                 onMoveUnchecked = viewModel::moveUnchecked,
-                onImportFromClipboard = {},
+                onImportFromClipboard = ::importFromClipboard,
                 snackbarHostState = snackbar,
                 onOpenPanel = { scope.launch { drawerState.open() } },
                 onShare = {

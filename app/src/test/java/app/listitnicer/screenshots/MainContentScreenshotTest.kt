@@ -139,4 +139,17 @@ class MainContentScreenshotTest {
 
         composeRule.onRoot().captureRoboImage("src/test/screenshots/lists_panel_dragging_dark.png")
     }
+
+    @Test
+    fun mainNothingToImportDark() {
+        composeRule.setContent {
+            val host = remember { SnackbarHostState() }
+            LaunchedEffect(Unit) { host.showSnackbar("Nothing to import", duration = SnackbarDuration.Indefinite) }
+            ListItNicerTheme {
+                MainContent(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, snackbarHostState = host)
+            }
+        }
+
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_nothing_to_import_dark.png")
+    }
 }

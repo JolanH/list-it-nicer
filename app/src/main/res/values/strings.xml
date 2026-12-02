@@ -49,4 +49,5 @@
     <string name="share_long_anyway">Share anyway</string>
     <string name="import_title">Import list</string>
     <string name="import_cancel">Cancel</string>
+    <string name="main_nothing_to_import">Nothing to import</string>
 </resources>
