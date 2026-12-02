@@ -7,11 +7,14 @@ import app.listitnicer.data.ItemRepository
 import app.listitnicer.data.ListRepository
 import app.listitnicer.domain.Item
 import app.listitnicer.domain.ItemOrdering
+import app.listitnicer.domain.ShareLink
+import app.listitnicer.domain.toSharedItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -51,6 +54,13 @@ class MainViewModel
 
         suspend fun undoDelete(deleted: DeletedItem) {
             items.undoDelete(deleted)
+        }
+
+        /** The Share Link of the Active List, in Item Order; null when there is nothing to share (FR-14). */
+        suspend fun shareLink(): String? {
+            val listId = uiState.value.listId ?: return null
+            val inItemOrder = items.observeItems(listId).first()
+            return if (inItemOrder.isEmpty()) null else ShareLink.encode(inItemOrder.map { it.toSharedItem() })
         }
 
         fun setAllChecked(checked: Boolean) {

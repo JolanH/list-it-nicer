@@ -6,6 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import app.listitnicer.data.AppDatabase
 import app.listitnicer.data.ItemRepository
 import app.listitnicer.data.ListRepository
+import app.listitnicer.domain.DecodeResult
+import app.listitnicer.domain.ShareLink
+import app.listitnicer.domain.SharedItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -160,5 +163,34 @@ class MainViewModelTest {
 
         assertEquals(listOf("Milk"), runBlocking { items.observeItems(groceries).first() }.map { it.text })
         assertEquals(emptyList<Any>(), runBlocking { items.observeItems(hardware).first() })
+    }
+
+    @Test
+    fun `the share link carries the items in item order without checked state`() {
+        val id = runBlocking { lists.createList("Groceries")!! }
+        runBlocking {
+            items.add(id, "A", null)
+            items.add(id, "B", "c")
+        }
+        val a = awaitState { it.items.size == 2 }.items[0]
+        runBlocking { items.setChecked(id, a.id, true) }
+        awaitState { s -> s.items.map { it.text } == listOf("B", "A") }
+
+        val link = runBlocking { viewModel.shareLink()!! }
+
+        assertEquals(
+            DecodeResult.Success(listOf(SharedItem("A", null), SharedItem("B", "c"))),
+            ShareLink.decode(link),
+        )
+    }
+
+    @Test
+    fun `there is no share link without items`() {
+        assertNull(runBlocking { viewModel.shareLink() })
+
+        runBlocking { lists.createList("Empty") }
+        awaitState { it.listId != null }
+
+        assertNull(runBlocking { viewModel.shareLink() })
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
@@ -307,5 +308,41 @@ class MainContentTest {
         drag(id = 1, rows = -2.5f)
 
         assertEquals(listOf(2 to 0), moves)
+    }
+
+    @Test
+    fun `share list is offered in the overflow menu`() {
+        var shared = 0
+        composeRule.setContent {
+            ListItNicerTheme {
+                MainContent(
+                    MainUiState(1, "L", listOf(milk)),
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    { _, _ -> },
+                    {},
+                    onShare = { shared++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Share list").performClick()
+
+        assertEquals(1, shared)
+    }
+
+    @Test
+    fun `an empty list cannot be shared`() {
+        show(MainUiState(1, "L", emptyList()))
+
+        composeRule.onNodeWithContentDescription("More options").performClick()
+
+        composeRule.onNodeWithText("Share list").assertIsNotEnabled()
     }
 }

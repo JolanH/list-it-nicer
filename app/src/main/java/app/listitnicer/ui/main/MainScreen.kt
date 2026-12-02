@@ -19,10 +19,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import app.listitnicer.R
+import app.listitnicer.domain.ShareLink
+import app.listitnicer.share.shareListIntent
 import app.listitnicer.ui.item.ItemFeedback
 import app.listitnicer.ui.item.ItemFormContent
 import app.listitnicer.ui.item.ItemFormMode
@@ -46,6 +49,9 @@ fun MainScreen(
     val panel by panelViewModel.panel.collectAsState()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var showCreateList by rememberSaveable { mutableStateOf(false) }
+    var longLink by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val shareMessage = stringResource(R.string.share_message)
     var renamingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     val copyName = stringResource(R.string.panel_copy_name)
@@ -150,6 +156,16 @@ fun MainScreen(
                 onImportFromClipboard = {},
                 snackbarHostState = snackbar,
                 onOpenPanel = { scope.launch { drawerState.open() } },
+                onShare = {
+                    scope.launch {
+                        val link = viewModel.shareLink() ?: return@launch
+                        if (ShareLink.isTooLong(link)) {
+                            longLink = link
+                        } else {
+                            context.startActivity(shareListIntent(shareMessage, link))
+                        }
+                    }
+                },
             )
         }
     }
@@ -194,6 +210,16 @@ fun MainScreen(
                 }
             },
             onDismiss = { deletingId = null },
+        )
+    }
+
+    longLink?.let { link ->
+        LongLinkDialog(
+            onShareAnyway = {
+                longLink = null
+                context.startActivity(shareListIntent(shareMessage, link))
+            },
+            onCancel = { longLink = null },
         )
     }
 }

@@ -1,6 +1,7 @@
 package app.listitnicer.ui.main
 
 import android.content.Context
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -18,11 +19,15 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.core.content.IntentCompat
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.listitnicer.data.AppDatabase
 import app.listitnicer.data.ItemRepository
 import app.listitnicer.data.ListRepository
+import app.listitnicer.domain.DecodeResult
+import app.listitnicer.domain.ShareLink
+import app.listitnicer.domain.SharedItem
 import app.listitnicer.ui.item.ItemFormViewModel
 import app.listitnicer.ui.panel.PanelViewModel
 import app.listitnicer.ui.theme.ListItNicerTheme
@@ -35,13 +40,17 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.random.Random
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -332,5 +341,61 @@ class MainScreenTest {
         }
 
         composeRule.waitUntil(15_000) { panelNames() == listOf("Current", "A", "B", "Groceries") }
+    }
+
+    private fun chooseShare() {
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Share list").performClick()
+    }
+
+    private fun startedShareText(): String? {
+        val chooser = shadowOf(composeRule.activity).peekNextStartedActivity() ?: return null
+        val send = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)
+        return send?.getStringExtra(Intent.EXTRA_TEXT)
+    }
+
+    @Test
+    fun `sharing opens the share sheet with the message and the link`() {
+        runBlocking { items.add(listId, "Milk", null) }
+        waitForText("Milk")
+
+        chooseShare()
+
+        composeRule.waitUntil(15_000) { startedShareText() != null }
+        val lines = startedShareText()!!.lines()
+        assertEquals(2, lines.size)
+        assertEquals(DecodeResult.Success(listOf(SharedItem("Milk", null))), ShareLink.decode(lines[1]))
+    }
+
+    /** Random text does not compress, so 100 such Items give a link well over the limit. */
+    private fun addItemsTooBigForOneMessage() {
+        val random = Random(7)
+        val many = List(100) { SharedItem(List(60) { ('a'..'z').random(random) }.joinToString(""), null) }
+        runBlocking { items.merge(listId, many) }
+        waitForText(many.first().text)
+    }
+
+    @Test
+    fun `a long link warns first and cancel shares nothing`() {
+        addItemsTooBigForOneMessage()
+
+        chooseShare()
+        waitForText("Long link")
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        composeRule.onNodeWithText("Long link").assertDoesNotExist()
+        assertNull(startedShareText())
+    }
+
+    @Test
+    fun `a long link can be shared anyway`() {
+        addItemsTooBigForOneMessage()
+
+        chooseShare()
+        waitForText("Long link")
+        composeRule.onNodeWithText("Share anyway").performClick()
+
+        composeRule.waitUntil(15_000) { startedShareText() != null }
+        assertTrue(ShareLink.isTooLong(startedShareText()!!.lines()[1]))
     }
 }

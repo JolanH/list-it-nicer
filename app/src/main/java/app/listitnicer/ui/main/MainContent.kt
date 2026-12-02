@@ -81,6 +81,7 @@ fun MainContent(
     onMoveUnchecked: (from: Int, to: Int) -> Unit,
     onImportFromClipboard: () -> Unit,
     onOpenPanel: () -> Unit = {},
+    onShare: () -> Unit = {},
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -91,7 +92,16 @@ fun MainContent(
             TopAppBar(
                 title = { Text(state.listName.orEmpty()) },
                 navigationIcon = { OpenPanelButton(onOpenPanel) },
-                actions = { if (state.listId != null) OverflowMenu(onCheckAll, onUncheckAll) },
+                actions = {
+                    if (state.listId != null) {
+                        OverflowMenu(
+                            state.items.isNotEmpty(),
+                            onShare,
+                            onCheckAll,
+                            onUncheckAll,
+                        )
+                    }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -199,6 +209,8 @@ private fun ItemRow(
 
 @Composable
 private fun OverflowMenu(
+    canShare: Boolean,
+    onShare: () -> Unit,
     onCheckAll: () -> Unit,
     onUncheckAll: () -> Unit,
 ) {
@@ -209,6 +221,14 @@ private fun OverflowMenu(
             Text("\u22EE", style = MaterialTheme.typography.titleLarge)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.main_share_list)) },
+                enabled = canShare,
+                onClick = {
+                    open = false
+                    onShare()
+                },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.main_check_all)) },
                 onClick = {

@@ -42,4 +42,9 @@
     <string name="delete_list_title">Delete list?</string>
     <string name="delete_list_message">\"%1$s\" and its items will be deleted.</string>
     <string name="delete_list_confirm">Delete</string>
+    <string name="main_share_list">Share list</string>
+    <string name="share_message">Here is my list. Open the link to add it in List It Nicer:</string>
+    <string name="share_long_title">Long link</string>
+    <string name="share_long_message">This list makes a link so long that some messaging apps may cut it, and a cut link cannot be opened.</string>
+    <string name="share_long_anyway">Share anyway</string>
 </resources>

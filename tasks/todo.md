@@ -81,7 +81,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Files: `ui/panel/*`
 
 ## 6. Sharing
-- [ ] T18: Share List (FR-14)
+- [x] T18: Share List (FR-14)
   - Acceptance: opens the share sheet with a one-line message and the link alone on the next line; links over 3,500 characters show the warning with share anyway or cancel.
   - Verify: Robolectric test for the intent, screenshot for the dialog.
   - Files: `share/*`, `ui/*`

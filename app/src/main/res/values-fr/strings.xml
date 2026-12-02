@@ -42,4 +42,9 @@
     <string name="delete_list_title">Supprimer la liste ?</string>
     <string name="delete_list_message">« %1$s » et ses articles seront supprimés.</string>
     <string name="delete_list_confirm">Supprimer</string>
+    <string name="main_share_list">Partager la liste</string>
+    <string name="share_message">Voici ma liste. Ouvrez le lien pour l\'ajouter dans List It Nicer :</string>
+    <string name="share_long_title">Lien long</string>
+    <string name="share_long_message">Cette liste donne un lien si long que certaines messageries peuvent le couper, et un lien coupé ne peut pas être ouvert.</string>
+    <string name="share_long_anyway">Partager quand même</string>
 </resources>
