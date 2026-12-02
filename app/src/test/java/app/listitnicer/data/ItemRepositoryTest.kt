@@ -184,7 +184,7 @@ class ItemRepositoryTest {
 
         assertEquals(listOf("A", "C"), texts())
 
-        assertTrue(runBlocking { repo.undoDelete(listId, deleted!!) })
+        assertTrue(runBlocking { repo.undoDelete(deleted!!) })
 
         assertEquals(listOf("A", "B", "C"), texts())
         assertTrue(items()[1].checked)
@@ -197,7 +197,7 @@ class ItemRepositoryTest {
         val deleted = runBlocking { repo.delete(listId, idOf("B")) }
         add("C")
 
-        assertTrue(runBlocking { repo.undoDelete(listId, deleted!!) })
+        assertTrue(runBlocking { repo.undoDelete(deleted!!) })
 
         assertEquals(listOf("A", "B", "C"), texts())
         assertEquals(3, items().map { it.id }.distinct().size)
@@ -220,7 +220,7 @@ class ItemRepositoryTest {
         val deleted = runBlocking { repo.delete(listId, idOf("A")) }
         repeat(100) { add("item $it") }
 
-        assertFalse(runBlocking { repo.undoDelete(listId, deleted!!) })
+        assertFalse(runBlocking { repo.undoDelete(deleted!!) })
         assertEquals(100, items().size)
     }
 

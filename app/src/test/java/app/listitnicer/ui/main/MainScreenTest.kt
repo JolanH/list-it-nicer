@@ -257,4 +257,62 @@ class MainScreenTest {
         composeRule.waitUntil(15_000) { composeRule.onAllNodesWithTextCount("New list") == 0 }
         assertFalse(composeRule.activity.isFinishing)
     }
+
+    private fun openOptions(
+        list: String,
+        action: String,
+    ) {
+        composeRule.onNodeWithContentDescription("Open lists").performClick()
+        composeRule.onNodeWithContentDescription("Options for $list").performClick()
+        composeRule.onNodeWithText(action).performClick()
+    }
+
+    private fun panelNames() =
+        runBlocking { lists.panel() }.let { listOfNotNull(it.active) + it.others }.map { it.name }
+
+    @Test
+    fun `rename from the panel changes the list name`() {
+        openOptions("Groceries", "Rename")
+        composeRule.onNodeWithTag("list_name").performTextReplacement("Market")
+        composeRule.onNodeWithText("Save").performClick()
+
+        composeRule.waitUntil(15_000) { panelNames() == listOf("Market") }
+        composeRule.waitUntil(15_000) {
+            composeRule.onAllNodesWithTag("list_name").fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    @Test
+    fun `clone from the panel adds a copy and keeps the active list`() {
+        openOptions("Groceries", "Clone")
+
+        waitForText("Groceries (copy)")
+        assertEquals(listOf("Groceries", "Groceries (copy)"), panelNames())
+    }
+
+    @Test
+    fun `cancelling the delete confirmation keeps the list`() {
+        openOptions("Groceries", "Delete")
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        composeRule.onNodeWithText("Delete list?").assertDoesNotExist()
+        assertEquals(listOf("Groceries"), panelNames())
+    }
+
+    @Test
+    fun `confirming delete removes the list and Undo brings it back with its items`() {
+        runBlocking { items.add(listId, "Milk", null) }
+        waitForText("Milk")
+
+        openOptions("Groceries", "Delete")
+        assertEquals(listOf("Groceries"), panelNames())
+        composeRule.onNodeWithText("Delete").performClick()
+
+        waitForText("List deleted")
+        waitForText("No lists yet")
+        composeRule.onNodeWithText("Undo").performClick()
+
+        waitForText("Milk")
+        assertEquals(listOf("Groceries"), panelNames())
+    }
 }

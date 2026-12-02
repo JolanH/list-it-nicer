@@ -50,7 +50,7 @@ class MainViewModel
         suspend fun delete(item: Item): DeletedItem? = uiState.value.listId?.let { items.delete(it, item.id) }
 
         suspend fun undoDelete(deleted: DeletedItem) {
-            uiState.value.listId?.let { items.undoDelete(it, deleted) }
+            items.undoDelete(deleted)
         }
 
         fun setAllChecked(checked: Boolean) {

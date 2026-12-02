@@ -71,7 +71,7 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: left panel opens and closes; Active List highlighted and pinned on top; tapping activates; creating makes the new List active; empty name rejected; duplicate names allowed.
   - Verify: Compose tests, screenshots.
   - Files: `ui/panel/*`, tests
-- [ ] T16: Rename, clone, delete (FR-4, FR-5, FR-6)
+- [x] T16: Rename, clone, delete (FR-4, FR-5, FR-6)
   - Acceptance: rename; clone "<name> (copy)" not activated, first in Panel Order; delete asks for confirmation, then offers undo, and falls back correctly.
   - Verify: Compose tests.
   - Files: `ui/panel/*`

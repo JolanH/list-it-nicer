@@ -4,19 +4,29 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -33,12 +43,16 @@ fun ListsPanelContent(
     panel: PanelState,
     onSelect: (Long) -> Unit,
     onNewList: () -> Unit,
+    onRename: (ListSummary) -> Unit = {},
+    onClone: (ListSummary) -> Unit = {},
+    onDelete: (ListSummary) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val actions = ListActions(onSelect, onRename, onClone, onDelete)
     Column(modifier = modifier.padding(vertical = 16.dp)) {
         LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
-            panel.active?.let { active -> item(key = active.id) { ListRow(active, selected = true, onSelect) } }
-            items(panel.others, key = { it.id }) { list -> ListRow(list, selected = false, onSelect) }
+            panel.active?.let { active -> item(key = active.id) { ListRow(active, selected = true, actions) } }
+            items(panel.others, key = { it.id }) { list -> ListRow(list, selected = false, actions) }
         }
         FilledTonalButton(onClick = onNewList, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(stringResource(R.string.panel_new_list))
@@ -46,29 +60,70 @@ fun ListsPanelContent(
     }
 }
 
+private data class ListActions(
+    val select: (Long) -> Unit,
+    val rename: (ListSummary) -> Unit,
+    val clone: (ListSummary) -> Unit,
+    val delete: (ListSummary) -> Unit,
+)
+
 @Composable
 private fun ListRow(
     list: ListSummary,
     selected: Boolean,
-    onSelect: (Long) -> Unit,
+    actions: ListActions,
 ) {
     val background = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-    Box(
-        contentAlignment = Alignment.CenterStart,
+    val content = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = MinRowHeight)
                 .background(background)
-                .clickable(role = Role.Button) { onSelect(list.id) }
+                .clickable(role = Role.Button) { actions.select(list.id) }
                 .semantics { this.selected = selected }
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+                .padding(start = 24.dp, end = 8.dp),
     ) {
         Text(
             text = list.name,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            color = content,
+            modifier = Modifier.weight(1f).padding(vertical = 8.dp),
         )
+        ListOptions(list, content, actions)
+    }
+}
+
+@Composable
+private fun ListOptions(
+    list: ListSummary,
+    tint: Color,
+    actions: ListActions,
+) {
+    var open by remember { mutableStateOf(false) }
+    val description = stringResource(R.string.panel_list_options, list.name)
+
+    fun choose(action: (ListSummary) -> Unit) {
+        open = false
+        action(list)
+    }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = description }) {
+            Text("\u22EE", style = MaterialTheme.typography.titleLarge, color = tint)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.panel_rename)) },
+                onClick = { choose(actions.rename) },
+            )
+            DropdownMenuItem(text = { Text(stringResource(R.string.panel_clone)) }, onClick = { choose(actions.clone) })
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.panel_delete)) },
+                onClick = { choose(actions.delete) },
+            )
+        }
     }
 }

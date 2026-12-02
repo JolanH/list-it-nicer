@@ -28,8 +28,10 @@ import app.listitnicer.ui.item.ItemFormContent
 import app.listitnicer.ui.item.ItemFormMode
 import app.listitnicer.ui.item.ItemFormViewModel
 import app.listitnicer.ui.panel.CreateListDialog
+import app.listitnicer.ui.panel.DeleteListDialog
 import app.listitnicer.ui.panel.ListsPanelContent
 import app.listitnicer.ui.panel.PanelViewModel
+import app.listitnicer.ui.panel.RenameListDialog
 import kotlinx.coroutines.launch
 
 private val PanelWidth = 280.dp
@@ -44,6 +46,10 @@ fun MainScreen(
     val panel by panelViewModel.panel.collectAsState()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var showCreateList by rememberSaveable { mutableStateOf(false) }
+    var renamingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val copyName = stringResource(R.string.panel_copy_name)
+    val listDeletedMessage = stringResource(R.string.panel_list_deleted)
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var formOpen by rememberSaveable { mutableStateOf(false) }
@@ -108,6 +114,9 @@ fun MainScreen(
                                 scope.launch { drawerState.close() }
                             },
                             onNewList = { showCreateList = true },
+                            onRename = { renamingId = it.id },
+                            onClone = { list -> panelViewModel.clone(list.id) { copyName.format(it) } },
+                            onDelete = { deletingId = it.id },
                         )
                     }
                 }
@@ -155,6 +164,35 @@ fun MainScreen(
                 }
             },
             onDismiss = { showCreateList = false },
+        )
+    }
+
+    val panelLists = listOfNotNull(panel.active) + panel.others
+    panelLists.firstOrNull { it.id == renamingId }?.let { list ->
+        RenameListDialog(
+            currentName = list.name,
+            onConfirm = { name -> scope.launch { if (panelViewModel.rename(list.id, name)) renamingId = null } },
+            onDismiss = { renamingId = null },
+        )
+    }
+    panelLists.firstOrNull { it.id == deletingId }?.let { list ->
+        DeleteListDialog(
+            listName = list.name,
+            onConfirm = {
+                deletingId = null
+                scope.launch {
+                    // The snackbar belongs to the main screen, so the panel has to be out of the way.
+                    drawerState.close()
+                    val deleted = panelViewModel.delete(list.id) ?: return@launch
+                    snackbar.currentSnackbarData?.dismiss()
+                    if (snackbar.showSnackbar(listDeletedMessage, undoLabel, duration = SnackbarDuration.Long) ==
+                        SnackbarResult.ActionPerformed
+                    ) {
+                        panelViewModel.undoDelete(deleted)
+                    }
+                }
+            },
+            onDismiss = { deletingId = null },
         )
     }
 }

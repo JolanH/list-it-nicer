@@ -17,6 +17,7 @@ import javax.inject.Singleton
 data class DeletedItem(
     val item: Item,
     val index: Int,
+    val listId: Long,
 )
 
 /**
@@ -76,15 +77,16 @@ class ItemRepository
         ): DeletedItem? =
             update(listId) { current, _ ->
                 val index = current.indexOfFirst { it.id == id }
-                if (index < 0) null to null else DeletedItem(current[index], index) to current.filterNot { it.id == id }
+                if (index < 0) {
+                    null to null
+                } else {
+                    DeletedItem(current[index], index, listId) to current.filterNot { it.id == id }
+                }
             }
 
-        /** Puts a deleted Item back where it was; false when the List is full again. */
-        suspend fun undoDelete(
-            listId: Long,
-            deleted: DeletedItem,
-        ): Boolean =
-            update(listId) { current, _ ->
+        /** Puts a deleted Item back where it was in its own List; false when that List is full again. */
+        suspend fun undoDelete(deleted: DeletedItem): Boolean =
+            update(deleted.listId) { current, _ ->
                 if (current.size >= ItemFolding.MAX_ITEMS) {
                     false to null
                 } else {

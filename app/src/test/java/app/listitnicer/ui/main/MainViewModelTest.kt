@@ -147,4 +147,18 @@ class MainViewModelTest {
             awaitState { s -> s.items.firstOrNull()?.text == "B" }.items.map { it.text },
         )
     }
+
+    @Test
+    fun `undo delete puts the item back in its own list after switching lists`() {
+        val groceries = runBlocking { lists.createList("Groceries")!!.also { items.add(it, "Milk", null) } }
+        val milk = awaitState { it.items.size == 1 }.items.single()
+        val deleted = runBlocking { viewModel.delete(milk)!! }
+        val hardware = runBlocking { lists.createList("Hardware")!! }
+        awaitState { it.listId == hardware }
+
+        runBlocking { viewModel.undoDelete(deleted) }
+
+        assertEquals(listOf("Milk"), runBlocking { items.observeItems(groceries).first() }.map { it.text })
+        assertEquals(emptyList<Any>(), runBlocking { items.observeItems(hardware).first() })
+    }
 }

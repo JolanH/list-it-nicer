@@ -91,4 +91,45 @@ class PanelViewModelTest {
         val panel = awaitPanel { it.active?.name == "Groceries" }
         assertEquals(listOf("Hardware"), panel.others.map { it.name })
     }
+
+    @Test
+    fun `rename changes the name and rejects an empty one`() {
+        runBlocking { viewModel.create("Groceries") }
+        val id = awaitPanel { it.active != null }.active!!.id
+
+        assertFalse(runBlocking { viewModel.rename(id, "  ") })
+        assertTrue(runBlocking { viewModel.rename(id, "Market") })
+
+        awaitPanel { it.active?.name == "Market" }
+    }
+
+    @Test
+    fun `clone adds a copy first in panel order without activating it`() {
+        runBlocking {
+            viewModel.create("Groceries")
+            viewModel.create("Hardware")
+        }
+        val groceries = awaitPanel { it.others.isNotEmpty() }.others.single()
+
+        viewModel.clone(groceries.id) { "$it (copie)" }
+
+        val panel = awaitPanel { it.others.size == 2 }
+        assertEquals("Hardware", panel.active?.name)
+        assertEquals(listOf("Groceries (copie)", "Groceries"), panel.others.map { it.name })
+    }
+
+    @Test
+    fun `delete removes the list and undo restores it as active`() {
+        runBlocking {
+            viewModel.create("Groceries")
+            viewModel.create("Hardware")
+        }
+        val hardware = awaitPanel { it.others.isNotEmpty() }.active!!
+
+        val deleted = runBlocking { viewModel.delete(hardware.id)!! }
+        awaitPanel { it.active?.name == "Groceries" && it.others.isEmpty() }
+        runBlocking { viewModel.undoDelete(deleted) }
+
+        awaitPanel { it.active?.name == "Hardware" && it.others.size == 1 }
+    }
 }

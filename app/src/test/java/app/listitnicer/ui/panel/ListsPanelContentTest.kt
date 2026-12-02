@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.listitnicer.data.ListSummary
@@ -89,5 +90,31 @@ class ListsPanelContentTest {
 
         composeRule.onNodeWithText("New list").assertIsDisplayed()
         composeRule.onNodeWithText("Groceries").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the options menu of a list offers rename clone and delete`() {
+        val calls = mutableListOf<String>()
+        composeRule.setContent {
+            ListItNicerTheme {
+                ListsPanelContent(
+                    panel,
+                    onSelect = { calls += "select $it" },
+                    onNewList = {},
+                    onRename = { calls += "rename ${it.name}" },
+                    onClone = { calls += "clone ${it.name}" },
+                    onDelete = { calls += "delete ${it.name}" },
+                )
+            }
+        }
+
+        listOf("Rename", "Clone", "Delete").forEach { action ->
+            composeRule.onNodeWithContentDescription("Options for Hardware").performClick()
+            composeRule.onNodeWithText(action).performClick()
+        }
+        composeRule.onNodeWithContentDescription("Options for Groceries").performClick()
+        composeRule.onNodeWithText("Rename").performClick()
+
+        assertEquals(listOf("rename Hardware", "clone Hardware", "delete Hardware", "rename Groceries"), calls)
     }
 }

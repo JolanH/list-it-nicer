@@ -75,11 +75,14 @@ class ListRepository
                 }
             }
 
-        /** Copies the List as "<name> (copy)" into the first Panel Order slot, without activating it. */
-        suspend fun cloneList(id: Long): Long? =
+        /** Copies the List, named by [copyName], into the first Panel Order slot, without activating it (FR-5). */
+        suspend fun cloneList(
+            id: Long,
+            copyName: (String) -> String = { "$it (copy)" },
+        ): Long? =
             db.withTransaction {
                 val source = lists.byId(id) ?: return@withTransaction null
-                val cloneId = lists.insert(ListEntity(name = "${source.name} (copy)", panelOrder = nextFirstSlot()))
+                val cloneId = lists.insert(ListEntity(name = copyName(source.name), panelOrder = nextFirstSlot()))
                 items.insertAll(items.forList(id).map { it.copy(id = 0, listId = cloneId) })
                 cloneId
             }
