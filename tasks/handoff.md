@@ -2,7 +2,7 @@
 
 ## State
 - Spec: `SPEC.md`. Plan: `tasks/plan.md`. Tasks: `tasks/todo.md`. **Quality bar: `CONSTRAINTS.md` (read it first).** Agent rules: `CLAUDE.md`.
-- Done and committed on `develop`, not pushed: T1–T22. T23 is automated as far as it can be (table below) and stays open for the checks that need an emulator or a phone. T24 is the supervisor's.
+- Done and committed on `develop`: T1–T22. T23 is automated as far as it can be (table below) and stays open for the checks that need an emulator or a phone. T24 is the supervisor's.
 - `CHECK_BASE=7896886 ./scripts/check.sh full` green (T15 to T23): changed lines 99.3%, `domain/` 99.1%. `./dev.sh verifyRoborazziDebug` green.
 
 ## Success criteria (SPEC)
@@ -25,6 +25,7 @@ Also unmeasured: a Share Link reaching the Import Screen in under 2 s on a mid-r
 - Cancelling the Import Screen opened over a half-typed add or edit form returns to the form, but the typed text is lost.
 
 ## Lessons / gotchas
+- Database writes finish off the main thread: in UI tests wait for the resulting state, not for a side effect such as the panel closing. A slow `setTransactionExecutor` on the test database reproduces such races.
 - Robolectric: a dialog with a text field never goes idle at `w411dp-h891dp`; those tests omit the screen size qualifier.
 - Robolectric legacy graphics sends taps on the open Lists Panel to the scrim; `MainScreenTest` uses native graphics.
 - Running the real `MainActivity` through a Merge stops later Compose tests in the same sandbox going idle (cause not found); `RealShareLinkTest` runs on SDK 34 to have its own.

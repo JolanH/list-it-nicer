@@ -258,6 +258,8 @@ class MainScreenTest {
         composeRule.onNodeWithText("Groceries").performClick()
 
         composeRule.waitUntil(15_000) { composeRule.onAllNodesWithTextCount("New list") == 0 }
+        // The switch is written off the main thread, so the panel can close before the title changes.
+        composeRule.waitUntil(15_000) { composeRule.onAllNodesWithTextCount("Hardware") == 0 }
         composeRule.onNodeWithText("Hardware").assertDoesNotExist()
         composeRule.onNodeWithText("Groceries").assertIsDisplayed()
     }
