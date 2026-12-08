@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -225,13 +226,21 @@ class MainContentTest {
     private val c = Item(3, "C", null, checked = false)
     private val d = Item(4, "D", null, checked = true)
 
-    private fun rowHeight(id: Long) = composeRule.onNodeWithTag("item_$id").fetchSemanticsNode().size.height
+    /** The distance from one row to the next: the height of a card and the gap under it. */
+    private fun rowPitch(): Float {
+        val tops =
+            (1L..4L)
+                .flatMap { composeRule.onAllNodesWithTag("item_$it").fetchSemanticsNodes() }
+                .map { it.positionInRoot.y }
+                .sorted()
+        return tops[1] - tops[0]
+    }
 
     private fun drag(
         id: Long,
         rows: Float,
     ) {
-        val distance = rowHeight(id) * rows
+        val distance = rowPitch() * rows
         composeRule.onNode(hasTestTag("drag_handle_$id"), useUnmergedTree = true).performTouchInput {
             swipe(center, center + Offset(0f, distance), durationMillis = 600)
         }

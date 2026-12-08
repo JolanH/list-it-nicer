@@ -107,6 +107,10 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: tick each item of the SPEC's Success Criteria with evidence (tests, screenshots, manifest check); rows at least 64dp; restart and reboot persistence; performance check on opening a link.
   - Verify: `./scripts/check.sh full`. The emulator walk-through is done by the supervisor (`./scripts/review-emulator.sh`).
   - Files: none expected
+- [x] T25: Black theme with outlined items (supervisor request, 2026-12-08)
+  - Acceptance: black background; each Item is a faint card with a thin outline; no accent colour outside the Lists Panel (errors stay red); the panel keeps its purple.
+  - Verify: `ThemeTest`, screenshots.
+  - Files: `ui/theme/*`, `ui/main/*`, `ui/panel/*`
 - [ ] T24: Real-phone link test (PRD §9, owner Jolan)
   - Acceptance: record whether Telegram, Google Messages and WhatsApp make the link tappable; record the decision on whether clipboard import is the fallback or the main path.
   - Verify: manual, on a real phone.

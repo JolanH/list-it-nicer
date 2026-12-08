@@ -1,6 +1,8 @@
 package app.listitnicer.ui.main
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -40,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -66,6 +70,7 @@ data class MainUiState(
 }
 
 private val MinRowHeight = 64.dp
+private val RowShape = RoundedCornerShape(12.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -150,15 +155,20 @@ private fun ItemRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    // Inside the row's own padding, not list spacing: dragging adds up the rows' heights.
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
                     .heightIn(min = MinRowHeight)
                     .testTag("item_${item.id}")
+                    .clip(RowShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RowShape)
                     .combinedClickable(
                         role = Role.Checkbox,
                         onClick = { onToggle(item) },
                         onLongClick = { menuOpen = true },
                     )
                     .semantics { toggleableState = ToggleableState(item.checked) }
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
         ) {

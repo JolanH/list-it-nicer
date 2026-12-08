@@ -38,6 +38,7 @@ import app.listitnicer.R
 import app.listitnicer.data.ListSummary
 import app.listitnicer.data.PanelState
 import app.listitnicer.ui.common.rememberDragReorder
+import app.listitnicer.ui.theme.ListsPanelTheme
 
 private val MinRowHeight = 56.dp
 
@@ -57,21 +58,23 @@ fun ListsPanelContent(
     val listState = rememberLazyListState()
     val rows = remember(panel) { listOfNotNull(panel.active) + panel.others }
     val reorder = rememberDragReorder(listState, rows, { it.id }, { it.id != panel.active?.id }, onMove)
-    Column(modifier = modifier.padding(vertical = 16.dp)) {
-        LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
-            items(reorder.shown, key = { it.id }) { list ->
-                val selected = list.id == panel.active?.id
-                ListRow(
-                    list = list,
-                    selected = selected,
-                    actions = actions,
-                    dragHandle = if (selected) null else reorder.handle(list.id),
-                    modifier = reorder.draggedModifier(list.id) ?: Modifier.animateItem(),
-                )
+    ListsPanelTheme {
+        Column(modifier = modifier.padding(vertical = 16.dp)) {
+            LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
+                items(reorder.shown, key = { it.id }) { list ->
+                    val selected = list.id == panel.active?.id
+                    ListRow(
+                        list = list,
+                        selected = selected,
+                        actions = actions,
+                        dragHandle = if (selected) null else reorder.handle(list.id),
+                        modifier = reorder.draggedModifier(list.id) ?: Modifier.animateItem(),
+                    )
+                }
             }
-        }
-        FilledTonalButton(onClick = onNewList, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(stringResource(R.string.panel_new_list))
+            FilledTonalButton(onClick = onNewList, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                Text(stringResource(R.string.panel_new_list))
+            }
         }
     }
 }
@@ -91,7 +94,8 @@ private fun ListRow(
     dragHandle: Modifier?,
     modifier: Modifier = Modifier,
 ) {
-    val background = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+    val colors = MaterialTheme.colorScheme
+    val background = if (selected) colors.primaryContainer else colors.surfaceContainerLow
     val content = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Row(
         verticalAlignment = Alignment.CenterVertically,
