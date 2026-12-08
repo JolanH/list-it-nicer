@@ -3,7 +3,7 @@
 # Builds the debug APK, boots the Pixel 8 / API 34 emulator and opens it in the browser (noVNC)
 # so the supervisor can try the app by hand. Needs /dev/kvm. Ctrl+C stops it.
 #   ./scripts/review-emulator.sh
-# Env: LIST_IT_NICER_NOVNC_PORT (default 6080).
+# Env: LIST_IT_NICER_NOVNC_PORT (default 6081).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

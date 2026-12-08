@@ -77,8 +77,8 @@ You need Docker with Compose, `/dev/kvm` (hardware virtualisation) and about 12 
 
 1. Start it from the repository root: `./scripts/review-emulator.sh` (same as `./dev.sh emulator`; not part of the quality gate). It builds the debug APK, builds the emulator image if
    needed, then starts the container.
-2. Wait for **`emulator ready: open http://localhost:6080/...`** in the terminal.
-3. Open <http://localhost:6080/vnc.html?autoconnect=true&resize=scale> in your browser. You see a Pixel 8 with the
+2. Wait for **`emulator ready: open http://localhost:6081/...`** in the terminal.
+3. Open <http://localhost:6081/vnc.html?autoconnect=true&resize=scale> in your browser. You see a Pixel 8 with the
    app open. Click and type in the page as on a phone.
 4. Stop it with **Ctrl+C** in the terminal.
 
@@ -97,7 +97,7 @@ What to expect:
 | Symptom | Cause and fix |
 |---------|---------------|
 | `emulator needs /dev/kvm` | Enable virtualisation in the BIOS, and make sure your user can use `/dev/kvm` (group `kvm`). |
-| Page does not load at all | The container is not running or stopped early. Read the terminal output. Check that nothing else uses port 6080, or set `LIST_IT_NICER_NOVNC_PORT`. |
+| Page does not load at all | The container is not running or stopped early. Read the terminal output. Check that nothing else uses the port, or set `LIST_IT_NICER_NOVNC_PORT`. |
 | `emulator exited before booting` | Its log tail is printed just above. For a clean emulator run `docker compose --profile emulator down -v` (deletes the emulator's saved state, not your code), then `./dev.sh emulator`. |
 | "System UI isn't responding" dialog | The machine is too busy for software rendering. Close heavy programs and click **Wait**, or restart. |
 | Grey screen, no phone, after "ready" | Reload the browser page. |

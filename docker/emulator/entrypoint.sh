@@ -13,7 +13,7 @@ mkdir -p "$ANDROID_AVD_HOME"
 Xvfb :0 -screen 0 600x1250x24 -nolisten tcp &
 for _ in $(seq 1 50); do xdpyinfo -display :0 > /dev/null 2>&1 && break || sleep 0.2; done
 x11vnc -display :0 -forever -shared -nopw -rfbport 5900 -quiet &
-websockify --web /usr/share/novnc 6080 localhost:5900 > /dev/null 2>&1 &
+websockify --web /usr/share/novnc 6081 localhost:5900 > /dev/null 2>&1 &
 
 if ! avdmanager list avd | grep -q "Name: ${AVD_NAME}"; then
   # This SDK's device list stops at pixel_7 (same 1080x2400 panel as the Pixel 8): start from it.
@@ -63,5 +63,5 @@ adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 > /dev/null
 adb shell settings put global animator_duration_scale 1
 
 echo
-echo "emulator ready: open http://localhost:6080/vnc.html?autoconnect=true&resize=scale"
+echo "emulator ready: open http://localhost:6081/vnc.html?autoconnect=true&resize=scale"
 wait

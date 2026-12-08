@@ -16,7 +16,7 @@ if [[ "${1:-}" == "--build-image" ]]; then build_image; exit 0; fi
 docker image inspect "$IMAGE" > /dev/null 2>&1 || build_image
 
 if [[ "${1:-}" == "emulator" ]]; then
-  PORT="${LIST_IT_NICER_NOVNC_PORT:-6080}"
+  PORT="${LIST_IT_NICER_NOVNC_PORT:-6081}"
   [[ -e /dev/kvm ]] || { echo "emulator needs /dev/kvm (hardware virtualisation)" >&2; exit 1; }
   "$0" assembleDebug
   echo "noVNC: http://localhost:$PORT/vnc.html?autoconnect=true&resize=scale (Ctrl+C to stop)"

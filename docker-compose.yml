@@ -11,7 +11,7 @@ services:
     devices:
       - /dev/kvm:/dev/kvm
     ports:
-      - "127.0.0.1:${LIST_IT_NICER_NOVNC_PORT:-6080}:6080"
+      - "127.0.0.1:${LIST_IT_NICER_NOVNC_PORT:-6081}:6081"
     volumes:
       - .:/workspace:ro
       - list-it-nicer-emulator-home:/home/emu

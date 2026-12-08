@@ -21,5 +21,5 @@ ENV HOME=/home/emu \
     DISPLAY=:0 \
     AVD_NAME=pixel8 \
     SYSTEM_IMAGE=${SYSTEM_IMAGE}
-EXPOSE 6080
+EXPOSE 6081
 ENTRYPOINT ["/usr/local/bin/emulator-entrypoint.sh"]
