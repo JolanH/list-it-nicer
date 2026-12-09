@@ -174,6 +174,23 @@ class MainContentScreenshotTest {
         composeRule.onRoot().captureRoboImage("src/test/screenshots/lists_panel_dragging_dark.png")
     }
 
+    /** An item held still on its handle past a long press, then dragged past the next row: no menu, the rows swap. */
+    @Test
+    fun mainItemDraggingAfterHoldDark() {
+        composeRule.setContent { ListItNicerTheme { MainContent(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}) } }
+        composeRule.onNode(hasTestTag("drag_handle_1"), useUnmergedTree = true).performTouchInput {
+            down(center)
+            advanceEventTime(1_000)
+            moveBy(Offset(0f, height * 2f))
+        }
+
+        // Let the row that makes room finish sliding into place.
+        composeRule.mainClock.advanceTimeBy(2_000)
+        composeRule.waitForIdle()
+
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/main_item_dragging_after_hold_dark.png")
+    }
+
     @Test
     fun mainNothingToImportDark() {
         composeRule.setContent {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -70,6 +71,9 @@ data class MainUiState(
 }
 
 private val MinRowHeight = 64.dp
+
+/** The touch area of a drag handle, from the right edge of the screen. The icon stays 48dp. */
+private val DragZoneWidth = 104.dp
 private val RowShape = RoundedCornerShape(12.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -189,13 +193,19 @@ private fun ItemRow(
             }
             if (dragHandle != null) {
                 Spacer(Modifier.weight(1f))
-                Box(dragHandle.size(48.dp).testTag("drag_handle_${item.id}"), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp).testTag("drag_handle_${item.id}"), contentAlignment = Alignment.Center) {
                     Text(
                         "\u2261",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+        }
+        if (dragHandle != null) {
+            // Wider than the icon and as tall as the row with its gaps: the handle is easy to catch.
+            Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
+                Box(dragHandle.fillMaxHeight().width(DragZoneWidth))
             }
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {

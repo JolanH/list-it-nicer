@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -298,6 +299,50 @@ class MainContentTest {
         drag(id = 1, rows = 5f)
 
         assertEquals(listOf(0 to 1), moves)
+    }
+
+    @Test
+    fun `holding the handle before moving still drags the item and opens no menu`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        showList(a, b, c, onMove = { from, to -> moves += from to to })
+        val distance = rowPitch() * 1.5f
+
+        composeRule.onNode(hasTestTag("drag_handle_2"), useUnmergedTree = true).performTouchInput {
+            down(center)
+            // Longer than a long press: a finger often rests on the handle before it moves.
+            advanceEventTime(1_000)
+            repeat(20) { moveBy(Offset(0f, distance / 20)) }
+            up()
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(1 to 2), moves)
+        composeRule.onNodeWithText("Edit").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a drag that starts beside the handle icon still moves the item`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        showList(a, b, c, onMove = { from, to -> moves += from to to })
+        val distance = rowPitch() * 1.5f
+
+        composeRule.onNode(hasTestTag("drag_handle_1"), useUnmergedTree = true).performTouchInput {
+            val start = Offset(-20.dp.toPx(), height + 8.dp.toPx())
+            swipe(start, start + Offset(0f, distance), durationMillis = 600)
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(0 to 1), moves)
+    }
+
+    @Test
+    fun `tapping the left part of a row with a handle still toggles it`() {
+        val toggled = mutableListOf<Item>()
+        show(state = MainUiState(1, "L", listOf(a, b)), onToggle = { toggled += it })
+
+        composeRule.onNodeWithTag("item_1").performTouchInput { click(Offset(width * 0.6f, centerY)) }
+
+        assertEquals(listOf(a), toggled)
     }
 
     @Test

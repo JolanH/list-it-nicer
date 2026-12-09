@@ -111,6 +111,10 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: black background; each Item is a faint card with a thin outline; no accent colour outside the Lists Panel (errors stay red); the panel keeps its purple.
   - Verify: `ThemeTest`, screenshots.
   - Files: `ui/theme/*`, `ui/main/*`, `ui/panel/*`
+- [x] T26: Reliable drag to reorder (supervisor request, 2026-12-09)
+  - Acceptance: holding the handle before moving still drags the Item and never opens the row menu; the touch zone is wider than the icon (104dp from the screen edge, the row's full height) without looking different; tapping the rest of the row still toggles.
+  - Verify: `MainContentTest`, screenshot `main_item_dragging_after_hold_dark`.
+  - Files: `ui/common/DragReorder.kt`, `ui/main/MainContent.kt`
 - [ ] T24: Real-phone link test (PRD §9, owner Jolan)
   - Acceptance: record whether Telegram, Google Messages and WhatsApp make the link tappable; record the decision on whether clipboard import is the fallback or the main path.
   - Verify: manual, on a real phone.

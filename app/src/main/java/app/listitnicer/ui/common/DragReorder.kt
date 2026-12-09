@@ -1,6 +1,8 @@
 package app.listitnicer.ui.common
 
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -14,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.zIndex
 
 /**
@@ -74,20 +77,23 @@ class DragReorder<T> internal constructor(
     val shown: List<T>
         get() = preview?.takeIf { it.base === items.value }?.order ?: items.value
 
+    /**
+     * The touch area of a row's handle. It takes the pointer as soon as it goes down, so the drag starts at once or
+     * after a pause, and neither the row's long press, the list's scroll nor a drawer's swipe can claim the gesture.
+     */
     fun handle(rowId: Long): Modifier =
         Modifier.pointerInput(rowId) {
-            detectDragGestures(
-                onDragStart = { start(rowId) },
-                onDrag = { change, amount ->
-                    change.consume()
-                    dragBy(amount.y)
-                },
-                onDragEnd = ::finish,
-                onDragCancel = {
-                    session = null
-                    preview = null
-                },
-            )
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                down.consume()
+                start(rowId)
+                val released =
+                    drag(down.id) { change ->
+                        dragBy(change.positionChange().y)
+                        change.consume()
+                    }
+                if (released) finish() else cancel()
+            }
         }
 
     /** The modifier that lifts the row while it is dragged, or null for every other row. */
@@ -141,6 +147,11 @@ class DragReorder<T> internal constructor(
         slot = target
         val slotTop = drag.firstTop + drag.others.take(target).sumOf { drag.sizes[id(it)] ?: 0 }
         translation = drag.tops.getValue(drag.id) + total - slotTop
+    }
+
+    private fun cancel() {
+        session = null
+        preview = null
     }
 
     private fun finish() {
