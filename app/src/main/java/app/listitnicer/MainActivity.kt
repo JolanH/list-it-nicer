@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import app.listitnicer.share.shareLink
 import app.listitnicer.ui.main.MainScreen
 import app.listitnicer.ui.theme.ListItNicerTheme
+import app.listitnicer.ui.theme.followCrossWindowBlur
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) incomingLink = intent.shareLink()
         enableEdgeToEdge()
+        followCrossWindowBlur()
         setContent {
             ListItNicerTheme {
                 MainScreen(incomingLink = incomingLink, onIncomingLinkTaken = { incomingLink = null })

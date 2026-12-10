@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.ListItNicer" parent="android:Theme.Material.NoActionBar">
+        <!-- The wallpaper, and only the wallpaper, shows through the app (blurred from Android 12, WindowGlass.kt). -->
+        <item name="android:windowShowWallpaper">true</item>
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

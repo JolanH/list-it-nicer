@@ -300,7 +300,8 @@ private fun ItemList(
 ) {
     val listState = rememberLazyListState()
     val reorder = rememberDragReorder(listState, items, { it.id }, { !it.checked }, onMoveUnchecked)
-    LazyColumn(state = listState, contentPadding = padding) {
+    // Padded rather than content-padded: the bars are see-through, so Items must not scroll under them.
+    LazyColumn(state = listState, modifier = Modifier.padding(padding)) {
         items(reorder.shown, key = { it.id }) { item ->
             ItemRow(
                 item = item,

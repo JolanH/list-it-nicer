@@ -27,7 +27,7 @@ An Android to-do list app for use in a shop with one hand on the cart. Items are
 
 ## Tech Stack
 
-- Kotlin, Jetpack Compose, Material 3 (dark scheme only: black and grey, purple in the Lists Panel only), Hilt, Gradle Kotlin DSL with version catalog (`gradle/libs.versions.toml`), as in the skeleton.
+- Kotlin, Jetpack Compose, Material 3 (dark scheme only: black and grey over the blurred wallpaper, purple in the Lists Panel only), Hilt, Gradle Kotlin DSL with version catalog (`gradle/libs.versions.toml`), as in the skeleton.
 - Room for persistence. Kotlinx serialization, or hand-rolled JSON, for the Share Link payload. `java.util.zip` Deflater/Inflater and `java.util.Base64` (URL-safe, no padding) for compression and encoding, so no extra dependency is needed.
 - Drag-to-reorder: a Compose reorderable-list library or a hand-rolled one. Needs your approval (see Open Questions).
 - Test: JUnit, Robolectric, Roborazzi (screenshots), Kover (coverage).
@@ -56,7 +56,7 @@ app/src/main/java/<pkg>/
   data/       Room entities, DAOs, repositories (List, Item, active-list pointer, Panel Order)
   ui/         Compose screens + ViewModels: main list, Lists Panel, add/edit item,
               Import Screen, empty state
-  ui/theme/   Black Material theme; purple accent for the Lists Panel
+  ui/theme/   Black Material theme, see-through over the blurred wallpaper; purple accent for the Lists Panel
   share/      Android glue: share sheet, intent-filter handling, clipboard read
 app/src/main/res/values{,-fr}/strings.xml     English + French
 app/src/test/                                 unit, Robolectric, screenshot tests

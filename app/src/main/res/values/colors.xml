@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_background">#FF000000</color>
+    <!-- Black at 80% over the wallpaper: the fallback where the wallpaper cannot be blurred (WindowGlass.kt). -->
+    <color name="window_background">#CC000000</color>
 </resources>

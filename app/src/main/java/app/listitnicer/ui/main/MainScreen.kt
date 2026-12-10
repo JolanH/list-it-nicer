@@ -40,6 +40,9 @@ import app.listitnicer.ui.panel.DeleteListDialog
 import app.listitnicer.ui.panel.ListsPanelContent
 import app.listitnicer.ui.panel.PanelViewModel
 import app.listitnicer.ui.panel.RenameListDialog
+import app.listitnicer.ui.theme.blurredBehindPanel
+import app.listitnicer.ui.theme.canBlurLayers
+import app.listitnicer.ui.theme.panelGlass
 import kotlinx.coroutines.launch
 
 private val PanelWidth = 280.dp
@@ -170,7 +173,10 @@ fun MainScreen(
             drawerState = drawerState,
             drawerContent = {
                 // The width is fixed: a sheet that changes size while it starts opening snaps back to closed.
-                ModalDrawerSheet(modifier = Modifier.width(PanelWidth)) {
+                ModalDrawerSheet(
+                    modifier = Modifier.width(PanelWidth),
+                    drawerContainerColor = panelGlass(canBlurLayers),
+                ) {
                     // Composed only while open or animating, so the closed panel is not in the semantics tree.
                     val closed = drawerState.isClosed && drawerState.targetValue == DrawerValue.Closed
                     if (!closed) {
@@ -191,6 +197,7 @@ fun MainScreen(
             },
         ) {
             MainContent(
+                modifier = Modifier.blurredBehindPanel(drawerState, PanelWidth),
                 state = state,
                 onToggle = viewModel::toggle,
                 onAdd = { formOpen = true },

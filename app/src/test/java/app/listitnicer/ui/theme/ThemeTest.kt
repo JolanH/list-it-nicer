@@ -60,11 +60,11 @@ class ThemeTest {
     }
 
     @Test
-    fun theBackgroundIsPureBlack() {
+    fun theScreenBackgroundIsSeeThroughToTheWindowGlass() {
         val scheme = appScheme()
 
-        assertEquals(Color.Black, scheme.background)
-        assertEquals(Color.Black, scheme.surface)
+        assertEquals(Color.Transparent, scheme.background)
+        assertEquals(Color.Transparent, scheme.surface)
     }
 
     @Test

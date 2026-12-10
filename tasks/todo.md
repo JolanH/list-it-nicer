@@ -115,6 +115,10 @@ Every task follows CONSTRAINTS.md: test-first, verified with `./scripts/check.sh
   - Acceptance: holding the handle before moving still drags the Item and never opens the row menu; the touch zone is wider than the icon (104dp from the screen edge, the row's full height) without looking different; tapping the rest of the row still toggles.
   - Verify: `MainContentTest`, screenshot `main_item_dragging_after_hold_dark`.
   - Files: `ui/common/DragReorder.kt`, `ui/main/MainContent.kt`
+- [x] T27: See-through, blurred background (supervisor request, 2026-12-10)
+  - Acceptance: the wallpaper (only the wallpaper, not other apps or home-screen icons) shows through the app, blurred, under black at 20% (80% see-through). Where cross-window blur is off (Android below 12, battery saver, unsupported device) the background falls back to black at 80%. Screen backgrounds and bars are see-through, and Items no longer scroll under the bars. The Lists Panel sheet is frosted glass over the main screen, which blurs while the panel is open (opaque as before below Android 12). Item cards and the list rows in the panel stay opaque.
+  - Verify: `ThemeTest`, `WindowGlassTest`, `MainContentTest`, screenshots `main_glass_dark` and `panel_glass_dark`.
+  - Files: `res/values/*`, `MainActivity.kt`, `ui/theme/*`, `ui/main/MainScreen.kt`, `ui/main/MainContent.kt`
 - [ ] T24: Real-phone link test (PRD §9, owner Jolan)
   - Acceptance: record whether Telegram, Google Messages and WhatsApp make the link tappable; record the decision on whether clipboard import is the fallback or the main path.
   - Verify: manual, on a real phone.

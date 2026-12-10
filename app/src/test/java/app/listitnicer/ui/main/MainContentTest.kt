@@ -4,12 +4,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -18,12 +22,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import app.listitnicer.domain.Item
 import app.listitnicer.ui.theme.ListItNicerTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,6 +73,25 @@ class MainContentTest {
                 onOpenPanel = onOpenPanel,
             )
         }
+    }
+
+    @Test
+    fun `items scrolled along stay between the see-through bars`() {
+        val items = (1L..30L).map { Item(it, "Item $it", null, checked = false) }
+        show(MainUiState(listId = 1, listName = "Groceries", items = items))
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(15)
+
+        val topBar = composeRule.onNodeWithContentDescription("Open lists").fetchSemanticsNode().boundsInRoot
+        val bottomBar = composeRule.onNodeWithText("Import from clipboard").fetchSemanticsNode().boundsInRoot
+        val itemRow =
+            SemanticsMatcher("an item row") {
+                it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("item_") == true
+            }
+        val shown = composeRule.onAllNodes(itemRow).fetchSemanticsNodes().map { it.boundsInRoot }
+        val visible = shown.filter { it.height > 0f }
+        assertTrue(visible.isNotEmpty())
+        assertTrue(visible.all { it.top >= topBar.bottom && it.bottom <= bottomBar.top })
     }
 
     @Test

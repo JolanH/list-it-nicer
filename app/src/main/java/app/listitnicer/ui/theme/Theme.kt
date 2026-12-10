@@ -11,7 +11,7 @@ private val MutedGrey = Color(0xFF8C8C8C)
 
 // Surfaces are the faint steps that translucent white would give over black. They are kept opaque so that a row
 // being dragged hides the rows under it.
-private val Glass = Color(0xFF0B0B0B)
+internal val Glass = Color(0xFF0B0B0B)
 private val RaisedGlass = Color(0xFF141414)
 private val HighGlass = Color(0xFF1C1C1C)
 private val FaintOutline = Color(0xFF292929)
@@ -31,9 +31,10 @@ private val DarkScheme =
         onTertiary = Color.Black,
         tertiaryContainer = RaisedGlass,
         onTertiaryContainer = White,
-        background = Color.Black,
+        // See-through: the window's glass (WindowGlass.kt) is the background.
+        background = Color.Transparent,
         onBackground = White,
-        surface = Color.Black,
+        surface = Color.Transparent,
         onSurface = White,
         surfaceVariant = RaisedGlass,
         onSurfaceVariant = MutedGrey,
@@ -62,7 +63,10 @@ private val PanelScheme =
         surfaceContainerLow = Glass,
     )
 
-/** App theme: Material 3, dark only (PRD §7), black and grey. The system light/dark setting is ignored. */
+/**
+ * App theme: Material 3, dark only (PRD §7), black and grey over the blurred wallpaper. The system light/dark setting
+ * is ignored.
+ */
 @Composable
 fun ListItNicerTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = DarkScheme, content = content)
